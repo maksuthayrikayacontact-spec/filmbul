@@ -20,7 +20,7 @@
 :root{
   --bg:#000; --bg2:#070707; --card:#0d0d0e; --card2:#151516; --line:#232325; --line2:#2e2e31;
   --tx:#ededed; --tx2:#a3a3a8; --tx3:#6c6c72; --tx4:#4a4a4f;
-  --pri:#f2f2f2; --ok:#9fd3b4; --bad:#e58a8a;
+  --pri:#f2f2f2; --ok:#e6e6e6; --bad:#d08a8a;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -89,7 +89,7 @@ input,textarea{font:inherit;color:var(--tx)}
 .gimgs img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1) contrast(1.05) brightness(.8);transition:filter .3s;position:relative;z-index:1}
 .gimgs img+img{border-left:1px solid #000}
 .gmono{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:700;color:var(--tx4);letter-spacing:-.03em}
-.gcard.on .gimgs img{filter:none}
+.gcard.on .gimgs img{filter:grayscale(1) contrast(1.1) brightness(1.05)}
 .gtx{display:block;padding:9px 11px 10px}
 .gtx b{display:block;font-size:14px;font-weight:600;color:var(--tx)}
 .gtx small{display:block;font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -205,6 +205,58 @@ h2.t{margin:4px 0 4px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 
 .toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%) translateY(16px);opacity:0;padding:10px 16px;border-radius:12px;background:#1c1c1e;border:1px solid var(--line2);font-size:14px;z-index:60;transition:all .25s;pointer-events:none;max-width:90%;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* welcome + voice */
+#wel{display:none}
+#onb.welcome #wel{display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;padding:calc(34px + var(--safe-t)) 20px calc(24px + var(--safe-b));scrollbar-width:none}
+#onb.welcome .topbar,#onb.welcome #chat,#onb.welcome #dock{display:none}
+.whero{text-align:center;padding:10px 6px 14px}
+.whero h1{margin:22px 0 8px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.whero p{margin:0 auto;max-width:360px;color:var(--tx2);font-size:15px}
+.whero b{color:var(--tx);font-weight:600}
+.vorb{position:relative;width:96px;height:96px;margin:0 auto}
+.vorb img{position:relative;width:96px;height:96px;border-radius:26px;display:block}
+.vorb span{position:absolute;inset:-10px;border-radius:34px;border:1px solid var(--line2);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.96);opacity:.4}50%{transform:scale(1.04);opacity:1}}
+.wcard{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.wcard h4{margin:0 0 4px;font-size:15px}
+.wsm{margin:0 0 12px;color:var(--tx3);font-size:13px}
+.wsm a{color:var(--tx);text-underline-offset:3px}
+.wok{margin:0 0 12px;color:var(--tx2);font-size:14px}
+.wst{margin:10px 0;font-size:13.5px;color:var(--tx2);min-height:1px}
+.wst:empty{margin:6px 0}
+.btn svg,.mic svg,.send svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lnk{display:block;margin:10px auto 0;font-size:13px;color:var(--tx3);text-decoration:underline;text-underline-offset:3px}
+.vtog{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:13.5px;color:var(--tx3)}
+.vtog input{accent-color:#fff;width:16px;height:16px}
+.vbtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--tx2);margin-left:10px;border:1px solid var(--line2);flex:none}
+.vbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vbtn .x{display:none}.vbtn.off .x{display:inline}.vbtn.off .w1{display:none}.vbtn.off{color:var(--tx4)}
+.av.talk{box-shadow:0 0 0 2px #000,0 0 0 3px var(--tx2);animation:breathe 1.2s ease-in-out infinite}
+.talk{display:flex;gap:8px;align-items:center}
+.mic,.send{position:relative;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;border:1px solid var(--line2);background:var(--card2);color:var(--tx)}
+.send{background:var(--pri);border-color:var(--pri);color:#000}
+.mic .lvl{position:absolute;inset:-1px;border-radius:50%;border:2px solid var(--tx);opacity:0;transition:transform .08s linear;pointer-events:none}
+.mic.on{background:var(--pri);color:#000;border-color:var(--pri)}
+.mic.on .lvl{opacity:.5}
+.qopts{margin-bottom:10px}
+#onb.ai .gcards{margin-bottom:2px}
+#onb.ai #dock .dockfoot{margin:10px 0 12px}
+.thinking{display:flex;gap:6px;justify-content:center;padding:14px}
+.thinking i{width:7px;height:7px;border-radius:50%;background:var(--tx3);animation:blink 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+.msg.me.rec{display:inline-flex;align-items:center;gap:6px;opacity:.75}
+.msg.me svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.msg.err{color:var(--tx2);border:1px solid var(--line2);background:transparent}
+
+/* posters */
+.poster.has{height:250px;padding:18px 18px 18px 146px;border-bottom:1px solid var(--line);background:#050505}
+.poster .pbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) saturate(.35) brightness(.32);transform:scale(1.1)}
+.poster .pimg{position:absolute;z-index:1;left:18px;bottom:18px;width:114px;height:170px;object-fit:cover;border-radius:10px;box-shadow:0 10px 30px #000c;border:1px solid #ffffff1a;background:#111}
+.poster.has .ptx{position:relative;z-index:1}
+.poster.has .pt{font-size:23px}
+.poster:not(.has){background:linear-gradient(160deg,#151516,#060606)}
+.item .th{background:linear-gradient(160deg,#18181a,#080808) center/cover no-repeat}
+.item .th.has span{display:none}
 @media (min-width:700px){ .shell{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
 </style>
 </head>
@@ -217,7 +269,9 @@ h2.t{margin:4px 0 4px;font-size:26px;font-weight:700;letter-spacing:-.02em}
       <img class="av" src="icons/icon-192.png" alt="">
       <div class="who"><b>Sine</b><span>Film asistanın</span></div>
       <div class="prog"><i id="progbar"></i></div>
+      <button class="vbtn hide" id="vbtn" title="Sesi kapat"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     </div>
+    <div id="wel"></div>
     <div id="chat"></div>
     <div id="dock"></div>
   </section>
