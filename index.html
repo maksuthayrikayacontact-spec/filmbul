@@ -83,6 +83,8 @@ input,textarea{font:inherit;color:var(--tx)}
 #app{flex:1;display:flex;flex-direction:column;min-height:0}
 .page{flex:1;overflow-y:auto;padding:calc(18px + var(--safe-t)) 18px 110px;display:none}
 .page.on{display:block;animation:rise .3s ease}
+.page,#chat,#dock{scrollbar-width:none}
+.page::-webkit-scrollbar,#chat::-webkit-scrollbar,#dock::-webkit-scrollbar{display:none}
 .nav{position:absolute;left:12px;right:12px;bottom:calc(10px + var(--safe-b));display:flex;justify-content:space-around;padding:8px;border-radius:22px;background:#17142799;border:1px solid #ffffff14;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 40px -10px #000}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:11.5px;color:var(--tx3);font-weight:600}
 .nav button .i{font-size:21px;filter:grayscale(1);opacity:.75}
