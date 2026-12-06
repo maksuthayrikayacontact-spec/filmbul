@@ -4,26 +4,36 @@
 
 /* ================= vocabulary ================= */
 const GENRES = {
-  aksiyon:['Aksiyon','💥'], macera:['Macera','🧭'], komedi:['Komedi','😂'], dram:['Dram','🎭'],
-  bilimkurgu:['Bilimkurgu','🚀'], fantastik:['Fantastik','🧙'], gerilim:['Gerilim','😰'], gizem:['Gizem','🔍'],
-  suc:['Suç','🕵️'], korku:['Korku','👻'], romantik:['Romantik','💘'], animasyon:['Animasyon','🎨'],
-  aile:['Aile','👨‍👩‍👧'], biyografi:['Gerçek hikâye','📜'], tarih:['Tarih','🏛️'], savas:['Savaş','🎖️'],
-  muzikal:['Müzik / Müzikal','🎵'], spor:['Spor','🏆'], western:['Western','🤠']
+  aksiyon:['Aksiyon',''], macera:['Macera',''], komedi:['Komedi',''], dram:['Dram',''],
+  bilimkurgu:['Bilimkurgu',''], fantastik:['Fantastik',''], gerilim:['Gerilim',''], gizem:['Gizem',''],
+  suc:['Suç',''], korku:['Korku',''], romantik:['Romantik',''], animasyon:['Animasyon',''],
+  aile:['Aile',''], biyografi:['Gerçek hikâye',''], tarih:['Tarih',''], savas:['Savaş',''],
+  muzikal:['Müzik / Müzikal',''], spor:['Spor',''], western:['Western','']
+};
+// Faces that come to mind for each genre. Photos (img/g/<genre>-1.jpg, -2.jpg) are freely licensed; credits in img/g/credits.js.
+const GENRE_ART = {
+  aksiyon:['Jason Statham','Keanu Reeves'], macera:['Harrison Ford','Johnny Depp'], komedi:['Cem Yılmaz','Jim Carrey'],
+  dram:['Al Pacino','Meryl Streep'], bilimkurgu:['Sigourney Weaver','Timothée Chalamet'], fantastik:['Ian McKellen','Daniel Radcliffe'],
+  gerilim:['Anthony Hopkins','Jodie Foster'], gizem:['Daniel Craig','Benedict Cumberbatch'], suc:['Robert De Niro','Leonardo DiCaprio'],
+  korku:['Vera Farmiga','Toni Collette'], romantik:['Julia Roberts','Ryan Gosling'], animasyon:['Hayao Miyazaki','Pete Docter'],
+  aile:['Tom Hanks','Macaulay Culkin'], biyografi:['Rami Malek','Cillian Murphy'], tarih:['Russell Crowe','Mel Gibson'],
+  savas:['Matt Damon','Andrew Garfield'], muzikal:['Hugh Jackman','Emma Stone'], spor:['Sylvester Stallone','Brad Pitt'],
+  western:['Clint Eastwood','Jamie Foxx']
 };
 const MOODS = {
-  eglenceli:['Kahkaha','😂'], duygusal:['Duygulanmak','🥹'], dusundurucu:['Düşünmek','💭'], gergin:['Heyecan & gerilim','💓'],
-  ilham:['İlham almak','✨'], romantik:['Romantizm','💞'], akilbukucu:['Kafa yakan sürprizler','🤯'], rahat:['Huzur & keyif','☕'],
-  epik:['Destansı bir his','⚔️'], karanlik:['Karanlık atmosfer','🌑'], tuhaf:['Sıra dışı & tuhaf','🌀'], nostaljik:['Nostalji','📼']
+  eglenceli:['Kahkaha',''], duygusal:['Duygulanmak',''], dusundurucu:['Düşünmek',''], gergin:['Heyecan & gerilim',''],
+  ilham:['İlham almak',''], romantik:['Romantizm',''], akilbukucu:['Kafa yakan sürprizler',''], rahat:['Huzur & keyif',''],
+  epik:['Destansı bir his',''], karanlik:['Karanlık atmosfer',''], tuhaf:['Sıra dışı & tuhaf',''], nostaljik:['Nostalji','']
 };
 const REGION_OF = { tr:'yerli', en:'hollywood', ja:'asya', ko:'asya', zh:'asya', hi:'asya', te:'asya',
   fr:'avrupa', it:'avrupa', de:'avrupa', es:'avrupa', da:'avrupa', sv:'avrupa', ru:'avrupa', pl:'avrupa', pt:'dunya', fa:'dunya' };
-const REGIONS = { yerli:['Türk filmleri','🇹🇷'], hollywood:['Hollywood / İngilizce','🇺🇸'], asya:['Asya (Kore, Japonya, Hindistan…)','🌏'], avrupa:['Avrupa & Latin Amerika','🇪🇺'], dunya:['Dünya sineması (İran, Brezilya…)','🌍'] };
+const REGIONS = { yerli:['Türk filmleri',''], hollywood:['Hollywood / İngilizce',''], asya:['Asya (Kore, Japonya, Hindistan…)',''], avrupa:['Avrupa & Latin Amerika',''], dunya:['Dünya sineması (İran, Brezilya…)',''] };
 const LANG = { tr:'Türkçe', en:'İngilizce', ja:'Japonca', ko:'Korece', zh:'Çince', hi:'Hintçe', te:'Telugu', fr:'Fransızca', it:'İtalyanca', de:'Almanca', es:'İspanyolca', da:'Danca', sv:'İsveççe', ru:'Rusça', pl:'Lehçe', pt:'Portekizce', fa:'Farsça' };
-const ERAS = { klasik:['Klasikler (1980 öncesi)','🎞️'], e8090:["80'ler & 90'lar",'📼'], e2000:["2000'ler",'💿'], yeni:['Yeni filmler (2015+)','🆕'] };
+const ERAS = { klasik:['Klasikler (1980 öncesi)',''], e8090:["80'ler & 90'lar",''], e2000:["2000'ler",''], yeni:['Yeni filmler (2015+)',''] };
 const eraOf = y => y < 1980 ? 'klasik' : y < 2000 ? 'e8090' : y < 2015 ? 'e2000' : 'yeni';
 const AVOID = {
-  kan:['Aşırı şiddet & kan','🩸'], kork:['Korkutucu sahneler','😱'], hzn:['Çok hüzünlü filmler','😢'], uzun:['Uzun filmler (2.5 saat+)','⏳'],
-  sb:['Siyah-beyaz filmler','🎞️'], muzikal:['Müzikaller','🎤'], animasyon:['Animasyon','🎨'], altyazi:['Altyazı okumak','💬'], yet:['Yetişkin içerik','🔞']
+  kan:['Aşırı şiddet & kan',''], kork:['Korkutucu sahneler',''], hzn:['Çok hüzünlü filmler',''], uzun:['Uzun filmler (2.5 saat+)',''],
+  sb:['Siyah-beyaz filmler',''], muzikal:['Müzikaller',''], animasyon:['Animasyon',''], altyazi:['Altyazı okumak',''], yet:['Yetişkin içerik','']
 };
 const GPAL = {
   aksiyon:['#ff6b35','#8a1c1c'], macera:['#f7b733','#2a6f4e'], komedi:['#ffd166','#ef476f'], dram:['#5b5f97','#1f1d36'],
@@ -75,39 +85,39 @@ function openExt(url) { const w = window.open(url, '_blank', 'noopener'); if (!w
 const opts = (o) => Object.keys(o).map(k => ({ k, t:o[k][0], e:o[k][1] }));
 const Q = [
   { id:'name', type:'text', title:'Adın', ph:'Adını yaz…',
-    bot:() => ['Merhaba! 👋 Ben Sine, kişisel film asistanın.', 'Seni biraz tanıyıp zevkine göre filmler bulacağım. Birkaç kısa soru soracağım, söz 2 dakikayı geçmeyecek.', 'Önce şunu sorayım: sana nasıl hitap edeyim?'] },
+    bot:() => ['Merhaba! Ben Sine, kişisel film asistanın.', 'Seni biraz tanıyıp zevkine göre filmler bulacağım. Birkaç kısa soru soracağım, söz 2 dakikayı geçmeyecek.', 'Önce şunu sorayım: sana nasıl hitap edeyim?'] },
   { id:'genres', type:'multi', min:1, title:'Sevdiğin türler', q:'Hangi film türlerini seversin?', options:opts(GENRES),
-    bot:p => [`Tanıştığıma çok memnun oldum ${p.name}! 🤝`, 'Hangi türleri seversin? İstediğin kadar seç; en sevdiklerini ilk seçersen daha iyi anlarım.'],
-    react:v => v.includes('korku') ? 'Korku da var, cesursun! 👻' : v.includes('animasyon') ? 'Animasyon seven biri, zevkine şimdiden güvendim. 🎨' : v.length > 5 ? 'Her şeye açıksın, harika. 🌈' : 'Not aldım. ✍️' },
+    bot:p => [`Tanıştığıma çok memnun oldum ${p.name}! `, 'Hangi türleri seversin? İstediğin kadar seç; en sevdiklerini ilk seçersen daha iyi anlarım.'],
+    react:v => v.includes('korku') ? 'Korku da var, cesursun! ' : v.includes('animasyon') ? 'Animasyon seven biri, zevkine şimdiden güvendim. ' : v.length > 5 ? 'Her şeye açıksın, harika. ' : 'Not aldım. ' },
   { id:'loved', type:'films', title:'Bayıldığın filmler', q:'En çok sevdiğin filmler',
-    bot:() => ['Şimdi işin en eğlenceli kısmı: bayıldığın 1-3 filmi yazar mısın? 🎬', 'Bana en çok bunlar yol gösterir. Aklına gelmezse geçebilirsin.'],
-    react:v => v.length ? `Harika seçimler! "${v[0]}" bana çok şey anlattı. 😌` : 'Sorun değil, diğer cevaplarından da çıkarırım. 🙂' },
+    bot:() => ['Şimdi işin en eğlenceli kısmı: bayıldığın 1-3 filmi yazar mısın? ', 'Bana en çok bunlar yol gösterir. Aklına gelmezse geçebilirsin.'],
+    react:v => v.length ? `Harika seçimler! "${v[0]}" bana çok şey anlattı. ` : 'Sorun değil, diğer cevaplarından da çıkarırım. ' },
   { id:'moods', type:'multi', min:1, title:'Aradığın his', q:'Film izlerken ne hissetmek istersin?', options:opts(MOODS),
     bot:() => ['Bir film izlerken genelde ne hissetmek istersin?'] },
   { id:'friday', type:'single', title:'Cuma akşamı', q:'Plansız bir cuma akşamı…',
-    options:[{k:'cozy',t:'Battaniye, sıcak içecek, sakin bir akşam',e:'☕'},{k:'social',t:'Arkadaşlarla kahkaha ve muhabbet',e:'🎉'},{k:'learn',t:'Kitap, belgesel; yeni bir şey öğrenmek',e:'📚'},{k:'thrill',t:'Ani bir macera, hareket!',e:'🏍️'}],
-    bot:() => ['Biraz da kişiliğini tanıyayım. 🔮', 'Plansız bir cuma akşamı… ne yaparsın?'] },
+    options:[{k:'cozy',t:'Battaniye, sıcak içecek, sakin bir akşam',e:''},{k:'social',t:'Arkadaşlarla kahkaha ve muhabbet',e:''},{k:'learn',t:'Kitap, belgesel; yeni bir şey öğrenmek',e:''},{k:'thrill',t:'Ani bir macera, hareket!',e:''}],
+    bot:() => ['Biraz da kişiliğini tanıyayım. ', 'Plansız bir cuma akşamı… ne yaparsın?'] },
   { id:'ending', type:'single', title:'Film bitince', q:'Bir film bittiğinde en çok ne istersin?',
-    options:[{k:'think',t:'Günlerce düşünmek, teoriler kurmak',e:'🤯'},{k:'cry',t:'Gözlerimin dolması',e:'🥹'},{k:'smile',t:'Yüzümde kocaman bir gülümseme',e:'😊'},{k:'pulse',t:'Kalbimin hâlâ hızlı atması',e:'💓'}],
+    options:[{k:'think',t:'Günlerce düşünmek, teoriler kurmak',e:''},{k:'cry',t:'Gözlerimin dolması',e:''},{k:'smile',t:'Yüzümde kocaman bir gülümseme',e:''},{k:'pulse',t:'Kalbimin hâlâ hızlı atması',e:''}],
     bot:() => ['Bir film bittiğinde en çok ne istersin?'] },
   { id:'world', type:'single', title:'Hayalindeki dünya', q:'Bir filmin içinde yaşayabilseydin…',
-    options:[{k:'magic',t:'Büyülü, fantastik bir diyarda',e:'🧙'},{k:'space',t:'Uzak gelecekte, yıldızların arasında',e:'🚀'},{k:'past',t:'Eski zamanlarda, siyah-beyaz bir aşk hikâyesinde',e:'🎞️'},{k:'now',t:'Bugün, tam da burada, gerçek hayatta',e:'🏙️'}],
+    options:[{k:'magic',t:'Büyülü, fantastik bir diyarda',e:''},{k:'space',t:'Uzak gelecekte, yıldızların arasında',e:''},{k:'past',t:'Eski zamanlarda, siyah-beyaz bir aşk hikâyesinde',e:''},{k:'now',t:'Bugün, tam da burada, gerçek hayatta',e:''}],
     bot:() => ['Son kişilik sorusu: bir filmin içinde yaşayabilseydin hangisini seçerdin?'] },
   { id:'pace', type:'single', title:'Tempo', q:'Nasıl bir tempo seversin?',
-    options:[{k:'1',t:'Yavaş, sindire sindire',e:'🐢'},{k:'2',t:'Dengeli',e:'⚖️'},{k:'3',t:'Hızlı ve sürükleyici',e:'⚡'},{k:'0',t:'Fark etmez',e:'🤷'}],
-    bot:() => ['Güzel. Biraz da pratik sorular. ⏱️', 'Nasıl bir tempo seversin?'] },
+    options:[{k:'1',t:'Yavaş, sindire sindire',e:''},{k:'2',t:'Dengeli',e:''},{k:'3',t:'Hızlı ve sürükleyici',e:''},{k:'0',t:'Fark etmez',e:''}],
+    bot:() => ['Güzel. Biraz da pratik sorular. ', 'Nasıl bir tempo seversin?'] },
   { id:'eras', type:'multi', min:0, title:'Dönem', q:'Hangi dönemin filmleri?', none:'Fark etmez', options:opts(ERAS),
     bot:() => ['Hangi dönemin filmlerini seversin? Fark etmiyorsa öyle söyle.'] },
   { id:'regions', type:'multi', min:0, title:'Dil & ülke', q:'Hangi sinemalar?', none:'Hepsi olur', options:opts(REGIONS),
     bot:() => ['Hangi ülkelerin sinemasından hoşlanırsın?'] },
   { id:'company', type:'single', title:'Kiminle izliyorsun', q:'Genelde kiminle izlersin?',
-    options:[{k:'alone',t:'Yalnız',e:'🧍'},{k:'partner',t:'Sevgilimle / eşimle',e:'💑'},{k:'family',t:'Ailecek, çocuklarla',e:'👨‍👩‍👧'},{k:'friends',t:'Arkadaşlarla',e:'🍕'}],
+    options:[{k:'alone',t:'Yalnız',e:''},{k:'partner',t:'Sevgilimle / eşimle',e:''},{k:'family',t:'Ailecek, çocuklarla',e:''},{k:'friends',t:'Arkadaşlarla',e:''}],
     bot:() => ['Genelde kiminle izlersin?'] },
   { id:'gems', type:'single', title:'Popüler mi, keşif mi?', q:'Hangi tür önerileri seversin?',
-    options:[{k:'pop',t:'Herkesin bildiği sağlam filmler',e:'🌟'},{k:'mix',t:'Karışık olsun',e:'🎲'},{k:'gem',t:'Az bilinen gizli hazineler',e:'💎'}],
+    options:[{k:'pop',t:'Herkesin bildiği sağlam filmler',e:''},{k:'mix',t:'Karışık olsun',e:''},{k:'gem',t:'Az bilinen gizli hazineler',e:''}],
     bot:() => ['Popüler filmler mi, yoksa az bilinen gizli hazineler mi?'] },
   { id:'avoid', type:'multi', min:0, title:'Hoşlanmadıkların', q:'Önermememi istediklerin', none:'Hiçbiri, her şeye açığım', options:opts(AVOID),
-    bot:() => ['Ve son olarak: kesinlikle görmek istemediğin şeyler var mı? 🚫'] }
+    bot:() => ['Ve son olarak: kesinlikle görmek istemediğin şeyler var mı? '] }
 ];
 
 /* ================= taste model ================= */
@@ -198,13 +208,13 @@ function score(f, ctx) {
   return { s, why };
 }
 const SESSION = {
-  gul:{ t:['eglenceli'], g:['komedi'], no:['hzn'], label:'Güldür beni', e:'😂' },
-  agla:{ t:['duygusal','hzn'], label:'Biraz duygulanayım', e:'🥹' },
-  gerilim:{ t:['gergin'], g:['gerilim'], label:'Gerilim istiyorum', e:'💓' },
-  dusun:{ t:['dusundurucu','akilbukucu'], label:'Düşündürsün', e:'💭' },
-  hafif:{ t:['rahat','eglenceli'], no:['karanlik','kan','hzn'], label:'Hafif bir şey', e:'☕' },
-  ask:{ t:['romantik'], g:['romantik'], label:'Romantik', e:'💞' },
-  kisa:{ len:105, label:'Kısa olsun (≤105 dk)', e:'⏱️' }
+  gul:{ t:['eglenceli'], g:['komedi'], no:['hzn'], label:'Güldür beni', e:'' },
+  agla:{ t:['duygusal','hzn'], label:'Biraz duygulanayım', e:'' },
+  gerilim:{ t:['gergin'], g:['gerilim'], label:'Gerilim istiyorum', e:'' },
+  dusun:{ t:['dusundurucu','akilbukucu'], label:'Düşündürsün', e:'' },
+  hafif:{ t:['rahat','eglenceli'], no:['karanlik','kan','hzn'], label:'Hafif bir şey', e:'' },
+  ask:{ t:['romantik'], g:['romantik'], label:'Romantik', e:'' },
+  kisa:{ len:105, label:'Kısa olsun (≤105 dk)', e:'' }
 };
 
 function anchors() {
@@ -283,20 +293,20 @@ function learn(f, amt) {
 
 /* ================= persona ================= */
 const TRAITS = [
-  { k:'duygu', n:'Duygusallık', e:'💗', t:{duygusal:1,hzn:1,romantik:.8,ilham:.5}, g:{dram:.6,romantik:.6} },
-  { k:'adrenalin', n:'Adrenalin', e:'⚡', t:{gergin:1,epik:.6}, g:{aksiyon:.8,gerilim:.8,korku:.7,savas:.4} },
-  { k:'zihin', n:'Merak & zekâ', e:'🧩', t:{dusundurucu:1,akilbukucu:1}, g:{gizem:.8,bilimkurgu:.6,suc:.3} },
-  { k:'nese', n:'Neşe', e:'☀️', t:{eglenceli:1,rahat:.8}, g:{komedi:1,aile:.5,animasyon:.3} },
-  { k:'hayal', n:'Hayal gücü', e:'🌌', t:{tuhaf:1,epik:.5}, g:{fantastik:1,animasyon:.7,bilimkurgu:.5,macera:.5} },
-  { k:'nostalji', n:'Nostalji', e:'📼', t:{nostaljik:1}, g:{tarih:.5,western:.6,biyografi:.3} }
+  { k:'duygu', n:'Duygusallık', e:'', t:{duygusal:1,hzn:1,romantik:.8,ilham:.5}, g:{dram:.6,romantik:.6} },
+  { k:'adrenalin', n:'Adrenalin', e:'', t:{gergin:1,epik:.6}, g:{aksiyon:.8,gerilim:.8,korku:.7,savas:.4} },
+  { k:'zihin', n:'Merak & zekâ', e:'', t:{dusundurucu:1,akilbukucu:1}, g:{gizem:.8,bilimkurgu:.6,suc:.3} },
+  { k:'nese', n:'Neşe', e:'', t:{eglenceli:1,rahat:.8}, g:{komedi:1,aile:.5,animasyon:.3} },
+  { k:'hayal', n:'Hayal gücü', e:'', t:{tuhaf:1,epik:.5}, g:{fantastik:1,animasyon:.7,bilimkurgu:.5,macera:.5} },
+  { k:'nostalji', n:'Nostalji', e:'', t:{nostaljik:1}, g:{tarih:.5,western:.6,biyografi:.3} }
 ];
 const ARCH = {
-  duygu:{ n:'Duygusal Hikâye Avcısı', e:'🌧️', d:'Bir filmden en çok, karakterlerle bağ kurmayı ve kalbine dokunan anları istiyorsun. Seni etkileyen sahneler günlerce aklında kalır; iyi bir hikâye senin için her şeyden önce gelir.' },
-  adrenalin:{ n:'Adrenalin Tutkunu', e:'🔥', d:'Ekrana yapıştıran tempo, keskin gerilim ve son saniyeye kadar süren heyecan senin dilin. Sıkıcı anlara tahammülün yok; iyi bir film seni koltuğun ucuna oturtmalı.' },
-  zihin:{ n:'Bulmaca Çözücü', e:'🧠', d:'Filmleri izlemekle kalmıyor, çözüyorsun. Katmanlı hikâyeler, ters köşeler ve sonrasında saatlerce konuşulacak sorular seni mutlu ediyor.' },
-  nese:{ n:'Neşe Kaynağı', e:'🌻', d:'Film senin için keyif, kahkaha ve iyi hissettiren bir kaçış. Sıcak karakterler ve yüzünde gülümsemeyle biten hikâyeler tam sana göre.' },
-  hayal:{ n:'Hayalperest Kâşif', e:'🪐', d:'Bilmediğin dünyalara yolculuk etmeyi seviyorsun. Büyü, uzay, sıra dışı fikirler… Ne kadar yaratıcı, o kadar iyi.' },
-  nostalji:{ n:'Nostalji Ruhlu Sinefil', e:'🎞️', d:'Eski filmlerin büyüsüne, klasiklerin zamansız tadına ve geçmişin hikâyelerine karşı özel bir zaafın var. Sinemayı bir miras gibi seviyorsun.' }
+  duygu:{ n:'Duygusal Hikâye Avcısı', e:'', d:'Bir filmden en çok, karakterlerle bağ kurmayı ve kalbine dokunan anları istiyorsun. Seni etkileyen sahneler günlerce aklında kalır; iyi bir hikâye senin için her şeyden önce gelir.' },
+  adrenalin:{ n:'Adrenalin Tutkunu', e:'', d:'Ekrana yapıştıran tempo, keskin gerilim ve son saniyeye kadar süren heyecan senin dilin. Sıkıcı anlara tahammülün yok; iyi bir film seni koltuğun ucuna oturtmalı.' },
+  zihin:{ n:'Bulmaca Çözücü', e:'', d:'Filmleri izlemekle kalmıyor, çözüyorsun. Katmanlı hikâyeler, ters köşeler ve sonrasında saatlerce konuşulacak sorular seni mutlu ediyor.' },
+  nese:{ n:'Neşe Kaynağı', e:'', d:'Film senin için keyif, kahkaha ve iyi hissettiren bir kaçış. Sıcak karakterler ve yüzünde gülümsemeyle biten hikâyeler tam sana göre.' },
+  hayal:{ n:'Hayalperest Kâşif', e:'', d:'Bilmediğin dünyalara yolculuk etmeyi seviyorsun. Büyü, uzay, sıra dışı fikirler… Ne kadar yaratıcı, o kadar iyi.' },
+  nostalji:{ n:'Nostalji Ruhlu Sinefil', e:'', d:'Eski filmlerin büyüsüne, klasiklerin zamansız tadına ve geçmişin hikâyelerine karşı özel bir zaafın var. Sinemayı bir miras gibi seviyorsun.' }
 };
 const SECOND = {
   duygu:'Bunu derin bir duygusallıkla dengeliyorsun.', adrenalin:'Ama bir dozda heyecan da şart.', zihin:'Yanında da düşündüren, zekice kurgulara bayılıyorsun.',
@@ -388,19 +398,20 @@ Görev: Bu kişiye TEK bir film öner. Kurallar:
 - "İstemedikleri" maddelerine kesinlikle uy.
 - Beğenmediklerinden ders çıkar, beğendiklerine yakın ama her seferinde aynı türü tekrarlama.
 - reason: kullanıcıya "sen" diye, adıyla hitap eden, profilindeki somut bir cevaba veya sevdiği bir filme atıf yapan 2 cümle.
-- blurb: sürprizi bozmayan 1 cümlelik konu özeti.
+- summary: filmin ne anlattığını, kurulumunu ve ana karakterlerini anlatan, sonu, sürprizleri ve büyük gelişmeleri ASLA ele vermeyen 3-4 cümlelik Türkçe özet. Okuyan, izlemeden önce bu filmin kendine uygun olup olmadığını anlayabilmeli.
+- feel: filmin temposunu, tonunu ve varsa şiddet/korku/hüzün gibi içerik uyarılarını anlatan tek cümle.
 - where: Türkiye'de nerede izlenebileceğine dair kısa ve dürüst bir tahmin (ör. "Netflix'te olabilir"); emin değilsen "Platform bilgisi değişken".
 Yalnızca şu JSON'u döndür:
-{"title_tr":"Türkçe adı","title_original":"orijinal adı","year":2000,"director":"…","runtime":120,"genres":["…"],"language":"…","blurb":"…","reason":"…","where":"…","match":90}`;
+{"title_tr":"Türkçe adı","title_original":"orijinal adı","year":2000,"director":"…","runtime":120,"genres":["…"],"language":"…","summary":"…","feel":"…","reason":"…","where":"…","match":90}`;
   const j = await gemini(prompt, 1.05);
   if (!j || !j.title_original && !j.title_tr) throw new Error('Boş cevap');
   const cat = findFilm(j.title_original) || findFilm(j.title_tr);
   const f = cat && Math.abs(cat.y - (+j.year || cat.y)) <= 1 ? cat : {
     id:'ai:' + norm(j.title_original || j.title_tr) + '|' + (j.year || ''), tr:j.title_tr || j.title_original, o:j.title_original || j.title_tr, y:+j.year || 0,
-    min:+j.runtime || 0, dir:j.director || '', lang:'', langName:j.language || '', reg:'', g:mapGenres(j.genres), tags:[], blurb:j.blurb || '', pop:2, ai:true
+    min:+j.runtime || 0, dir:j.director || '', lang:'', langName:j.language || '', reg:'', g:mapGenres(j.genres), tags:[], blurb:j.summary || j.blurb || '', pop:2, ai:true
   };
   if (blocked().has(f.id)) throw new Error('tekrar');
-  return { f, reason:j.reason, where:j.where, pct:clamp(+j.match || 90, 60, 99), src:'ai' };
+  return { f, reason:j.reason, summary:j.summary || '', feel:j.feel || '', where:j.where, pct:clamp(+j.match || 90, 60, 99), src:'ai' };
 }
 function mapGenres(a) {
   const out = []; (a || []).forEach(x => { const n = norm(x); for (const k in GENRES) { if (n.includes(norm(GENRES[k][0]).split(' ')[0]) || n.includes(k)) { if (!out.includes(k)) out.push(k); } } if (/bilim/.test(n) && !out.includes('bilimkurgu')) out.push('bilimkurgu'); if (/suc|crime/.test(n) && !out.includes('suc')) out.push('suc'); });
@@ -412,7 +423,7 @@ ${profileText()}
 Yalnızca şu JSON'u döndür: {"title":"2-4 kelimelik yaratıcı bir film kişiliği adı","emoji":"tek emoji","summary":"kullanıcıya 'sen' diye hitap eden, sıcak ve isabetli 3-4 cümlelik kişilik analizi"}`;
   const j = await gemini(prompt, 0.9);
   if (!j.title || !j.summary) throw new Error('Boş cevap');
-  S.ai = { title:j.title, emoji:j.emoji || '✨', summary:j.summary, at:Date.now() }; save();
+  S.ai = { title:j.title, emoji:j.emoji || '', summary:j.summary, at:Date.now() }; save();
   return S.ai;
 }
 
@@ -450,21 +461,25 @@ function renderDock(q) {
     const i = $('#ti'); setTimeout(() => i.focus(), 50);
     $('#f').onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (!v) { i.focus(); return; } answer(q, v.replace(/^./, c => c.toLocaleUpperCase('tr')), v); };
   } else if (q.type === 'single') {
-    d.innerHTML = `<div class="col">${q.options.map(o => `<button class="chip big" data-k="${o.k}">${o.e}&nbsp; ${esc(o.t)}</button>`).join('')}</div>`;
-    d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const o = q.options.find(x => x.k === b.dataset.k); answer(q, o.k, o.e + ' ' + o.t); });
+    d.innerHTML = `<div class="col">${q.options.map(o => `<button class="chip big" data-k="${o.k}">${esc(o.t)}</button>`).join('')}</div>`;
+    d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const o = q.options.find(x => x.k === b.dataset.k); answer(q, o.k, o.t); });
   } else if (q.type === 'multi') {
     const sel = new Set(ans[q.id] || []);
-    d.innerHTML = `<p class="hint">Birden fazla seçebilirsin</p><div class="chips">${q.options.map(o => `<button class="chip${sel.has(o.k) ? ' on' : ''}" data-k="${o.k}">${o.e} ${esc(o.t)}</button>`).join('')}</div>
+    const grid = q.id === 'genres'
+      ? `<div class="gcards">${q.options.map(o => genreCard(o.k, sel.has(o.k))).join('')}</div>`
+      : `<div class="chips">${q.options.map(o => `<button class="chip${sel.has(o.k) ? ' on' : ''}" data-k="${o.k}">${esc(o.t)}</button>`).join('')}</div>`;
+    if (q.id === 'genres') d.classList.add('tall'); else d.classList.remove('tall');
+    d.innerHTML = `<p class="hint">Birden fazla seçebilirsin</p>${grid}
       <div class="dockfoot">${q.none ? `<button class="btn" id="none">${esc(q.none)}</button>` : ''}<button class="btn pri" id="go">Devam</button></div>`;
     const upd = () => { $('#go').disabled = sel.size < (q.min || 0) || (q.min === 0 && sel.size === 0 && !!q.none); };
     d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.classList.toggle('on'); upd(); });
     upd();
-    $('#go').onclick = () => { const v = [...sel]; answer(q, v, v.map(k => q.options.find(o => o.k === k)).map(o => o.e + ' ' + o.t).join(', ')); };
+    $('#go').onclick = () => { const v = [...sel]; answer(q, v, v.map(k => q.options.find(o => o.k === k)).map(o => o.t).join(', ')); };
     if (q.none) $('#none').onclick = () => answer(q, [], q.none);
   } else if (q.type === 'films') {
     const list = (ans.loved || []).slice();
     const draw = () => {
-      d.innerHTML = `<div class="chips" id="fl" style="margin-bottom:${list.length ? 10 : 0}px">${list.map((t, i) => `<button class="chip on" data-i="${i}">🎬 ${esc(t)} ✕</button>`).join('')}</div>
+      d.innerHTML = `<div class="chips" id="fl" style="margin-bottom:${list.length ? 10 : 0}px">${list.map((t, i) => `<button class="chip on" data-i="${i}">${esc(t)} ✕</button>`).join('')}</div>
         <form class="row" id="f"><input class="inp" id="ti" placeholder="${list.length >= 3 ? 'Yeterli, harika!' : 'Film adı yaz… (ör. Başlangıç)'}" autocomplete="off" ${list.length >= 3 ? 'disabled' : ''}><button class="btn" ${list.length >= 3 ? 'disabled' : ''}>Ekle</button></form>
         <div id="sg"></div>
         <div class="dockfoot"><button class="btn" id="skip">${list.length ? 'Bu kadar' : 'Geç'}</button>${list.length ? '<button class="btn pri" id="go">Devam</button>' : ''}</div>`;
@@ -481,8 +496,14 @@ function renderDock(q) {
   }
   scrollChat();
 }
+function genreCard(k, on) {
+  const ppl = GENRE_ART[k] || [];
+  return `<button class="gcard${on ? ' on' : ''}" data-k="${k}">
+    <span class="gimgs">${ppl.map((n, i) => `<img src="img/g/${k}-${i + 1}.jpg" alt="${esc(n)}" loading="lazy" onerror="this.remove()">`).join('')}<span class="gmono">${esc(GENRES[k][0].charAt(0))}</span></span>
+    <span class="gtx"><b>${esc(GENRES[k][0])}</b><small>${esc(ppl.join(', '))}</small></span><i class="gck"></i></button>`;
+}
 async function answer(q, v, shown) {
-  ans[q.id] = v; $('#dock').innerHTML = ''; meSay(shown);
+  ans[q.id] = v; $('#dock').innerHTML = ''; $('#dock').classList.remove('tall'); meSay(shown);
   if (q.react) await botSay([q.react(v)]);
   step++; runStep();
 }
@@ -490,10 +511,10 @@ async function finishOnboarding() {
   ans.lovedIds = (ans.loved || []).map(t => { const f = findFilm(t); return f && f.id; }).filter(Boolean);
   const first = !S.profile;
   S.profile = ans; S.ai = null; save();
-  await botSay([`Teşekkürler ${ans.name}! Şimdi cevaplarını analiz ediyorum… 🔍`]);
+  await botSay([`Teşekkürler ${ans.name}! Şimdi cevaplarını analiz ediyorum… `]);
   await analyzing();
   show('app'); tab('prof', true);
-  if (first) toast('Profilin hazır! 🎉');
+  if (first) toast('Profilin hazır! ');
   if (S.settings.key) aiPersona().then(() => renderProfile()).catch(() => {});
 }
 async function analyzing() {
@@ -522,12 +543,12 @@ function greet() { const h = new Date().getHours(); return h < 6 ? 'İyi geceler
 function renderHome() {
   const p = S.profile, per = persona(), ai = S.ai;
   $('#p-home').innerHTML = `
-    <div class="hello"><div class="av">🎬</div><div class="who"><small>${greet()},</small><b>${esc(p.name)}</b></div>
-      <button class="badge" id="pb">${ai ? ai.emoji : per.e} ${esc(ai ? ai.title : per.name)}</button></div>
+    <div class="hello"><img class="av" src="icons/icon-192.png" alt=""><div class="who"><small>${greet()},</small><b>${esc(p.name)}</b></div>
+      <button class="badge" id="pb">${esc(ai ? ai.title : per.name)}</button></div>
     <div class="lbl">Bu akşam nasıl bir şey?</div>
-    <div class="moodrow"><button class="chip${!mood ? ' on' : ''}" data-m="">🎲 Fark etmez</button>${Object.keys(SESSION).map(k => `<button class="chip${mood === k ? ' on' : ''}" data-m="${k}">${SESSION[k].e} ${SESSION[k].label}</button>`).join('')}</div>
-    <button class="find" id="find">🎬 Bana bir film bul<small>${current ? 'Bir tane daha bulayım' : 'Zevkine göre tek, isabetli bir öneri'}</small></button>
-    <p class="srcnote">${S.settings.key ? '✨ Gemini yapay zekâsı + kendi zevk motorum' : `Zevk motorum ${CAT.length} film arasından seçiyor`}</p>
+    <div class="moodrow"><button class="chip${!mood ? ' on' : ''}" data-m="">Fark etmez</button>${Object.keys(SESSION).map(k => `<button class="chip${mood === k ? ' on' : ''}" data-m="${k}">${SESSION[k].label}</button>`).join('')}</div>
+    <button class="find" id="find">Bana bir film bul<small>${current ? 'Bir tane daha bulayım' : 'Zevkine göre tek, isabetli bir öneri'}</small></button>
+    <p class="srcnote">${S.settings.key ? 'Gemini yapay zekâsı + kendi zevk motorum' : `Zevk motorum ${CAT.length} film arasından seçiyor`}</p>
     <div id="recbox">${current ? recHTML(current) : emptyHome()}</div>`;
   $('#pb').onclick = () => tab('prof');
   document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mood = b.dataset.m || null; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -536,11 +557,11 @@ function renderHome() {
 }
 function emptyHome() {
   const n = S.hist.filter(h => h.s !== 'shown').length;
-  return `<div class="empty"><div class="e">🍿</div>${n ? 'Hazır olduğunda butona bas, sana yeni bir film bulayım.' : 'Butona bas, sana özel ilk filmini bulayım.'}<br><small>Her cevabından öğreniyorum: beğen, geç ya da "izledim" de.</small></div>`;
+  return `<div class="empty"><div class="e"></div>${n ? 'Hazır olduğunda butona bas, sana yeni bir film bulayım.' : 'Butona bas, sana özel ilk filmini bulayım.'}<br><small>Her cevabından öğreniyorum: beğen, geç ya da "izledim" de.</small></div>`;
 }
 async function findOne() {
   if (busy) return; busy = true;
-  const btn = $('#find'); btn.classList.add('busy'); btn.firstChild.textContent = '🔎 Senin için arıyorum…';
+  const btn = $('#find'); btn.classList.add('busy'); btn.firstChild.textContent = 'Senin için arıyorum…';
   const box = $('#recbox'); box.style.opacity = .35;
   let r = null;
   const t0 = Date.now();
@@ -551,7 +572,7 @@ async function findOne() {
   if (!r) { r = localPick(mood); if (r) r.reason = reasonText(r); }
   await sleep(Math.max(0, 700 - (Date.now() - t0)));
   busy = false; btn.classList.remove('busy');
-  if (!r) { box.style.opacity = 1; box.innerHTML = `<div class="empty"><div class="e">🤯</div>Katalogdaki bütün filmleri görmüşsün! Ayarlardan geçmişi temizleyebilir ya da yapay zekâyı bağlayabilirsin.</div>`; btn.firstChild.textContent = '🎬 Bana bir film bul'; return; }
+  if (!r) { box.style.opacity = 1; box.innerHTML = `<div class="empty"><div class="e"></div>Katalogdaki bütün filmleri görmüşsün! Ayarlardan geçmişi temizleyebilir ya da yapay zekâyı bağlayabilirsin.</div>`; btn.firstChild.textContent = 'Bana bir film bul'; return; }
   current = r;
   S.hist.push({ id:r.f.id, t:r.f.tr, o:r.f.o, y:r.f.y, g:r.f.g, dir:r.f.dir, s:'shown', src:r.src, at:Date.now(), why:r.reason, where:r.where || '' });
   if (S.hist.length > 600) S.hist = S.hist.slice(-600);
@@ -559,30 +580,52 @@ async function findOne() {
   renderHome();
   setTimeout(() => { const el = $('#recbox'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 60);
 }
-function grad(g) { const c = GPAL[g[0]] || GPAL.dram, c2 = GPAL[g[1]] || c; return `linear-gradient(140deg,${c[0]} 0%,${c2[1]} 75%,${c[1]} 100%)`; }
+function grad(g) { const c = GPAL[g[0]] || GPAL.dram, c2 = GPAL[g[1]] || c; return `radial-gradient(120% 90% at 85% 0%,${c[0]}38 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,${c2[1]}55 0%,transparent 60%),linear-gradient(160deg,#141414,#050505)`; }
+// "What kind of film is it?" — tone, pace, length and content notes, so the viewer can judge before watching.
+const FEEL = { gergin:'gerilimli', akilbukucu:'kafa yakan', dusundurucu:'düşündürücü', duygusal:'duygusal', eglenceli:'eğlenceli', rahat:'içi ısıtan',
+  romantik:'romantik', karanlik:'karanlık', epik:'destansı', ilham:'ilham verici', nostaljik:'nostaljik', tuhaf:'sıra dışı' };
+function feel(f) {
+  const tones = (f.tags || []).filter(k => FEEL[k]).slice(0, 2).map(k => FEEL[k]);
+  const pace = { 1:'Sakin ve ağır ilerleyen', 2:'Dengeli tempolu', 3:'Hızlı ve sürükleyici' }[f.pace];
+  let s = '';
+  if (pace || tones.length) s = (pace ? pace + (tones.length ? ', ' : '') : '') + listTR(tones) + ' bir film';
+  if (f.min) s += (s ? ', ' : '') + hm(f.min) + ' sürüyor';
+  s = s ? s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) + '.' : '';
+  const warn = [];
+  if ((f.tags || []).includes('kan')) warn.push('yoğun şiddet');
+  if ((f.tags || []).includes('kork') || (f.g || []).includes('korku')) warn.push('korkutucu sahneler');
+  if ((f.tags || []).includes('hzn')) warn.push('hüzünlü anlar');
+  if ((f.tags || []).includes('yet')) warn.push('yetişkin içerik');
+  if (warn.length) s += ' İçerik: ' + listTR(warn) + '.';
+  if ((f.tags || []).includes('sb')) s += ' Siyah-beyaz.';
+  if ((f.tags || []).includes('aile')) s += ' Ailecek izlemeye uygun.';
+  return s.trim();
+}
 function recHTML(r) {
   const f = r.f;
-  const meta = [f.y, hm(f.min), f.lang ? LANG[f.lang] : f.langName, ...f.g.slice(0, 3).map(k => GENRES[k] ? GENRES[k][1] + ' ' + GENRES[k][0] : k)].filter(Boolean);
+  const meta = [f.y, hm(f.min), f.lang ? LANG[f.lang] : f.langName, ...f.g.slice(0, 3).map(k => GENRES[k] ? GENRES[k][0] : k)].filter(Boolean);
   const q = encodeURIComponent(f.o || f.tr);
   return `<article class="rec">
     <div class="poster" style="background:${grad(f.g)}">
-      <span class="em">${GENRES[f.g[0]] ? GENRES[f.g[0]][1] : '🎬'}</span>
-      ${r.src === 'ai' ? '<span class="badge ai">✨ Yapay zekâ önerisi</span>' : ''}
+      <span class="em serif">${esc((f.tr || '').charAt(0))}</span>
+      ${r.src === 'ai' ? '<span class="badge ai">Yapay zekâ önerisi</span>' : ''}
       <span class="match">%${r.pct} uyum</span>
       <h3 class="pt serif">${esc(f.tr)}</h3>
       <div class="po">${f.o && f.o !== f.tr ? esc(f.o) + ' · ' : ''}${f.dir ? esc(f.dir) : ''}</div>
     </div>
     <div class="rb">
       <div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>
-      ${f.blurb ? `<p class="blurb">${esc(f.blurb)}</p>` : ''}
+      <div class="sum"><b>Film ne anlatıyor?</b><span class="nos">Spoiler yok</span>
+        ${r.summary || f.blurb ? `<p>${esc(r.summary || f.blurb)}</p>` : ''}
+        <p class="feel">${esc(r.feel || feel(f))}</p></div>
       <div class="why"><b>Neden sana göre?</b><p>${esc(r.reason)}</p></div>
-      <div class="where"><p class="wtxt">📺 Nerede izlenir? ${r.where ? esc(r.where) + ' — ' : ''}güncel platformları buradan görebilirsin:</p>
-        <a href="https://www.justwatch.com/tr/arama?q=${q}" data-ext>🔎 JustWatch</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((f.o || f.tr) + ' ' + (f.y || '') + ' fragman')}" data-ext>▶️ Fragman</a></div>
+      <div class="where"><p class="wtxt">Nerede izlenir? ${r.where ? esc(r.where) + ' — ' : ''}güncel platformları buradan görebilirsin:</p>
+        <a href="https://www.justwatch.com/tr/arama?q=${q}" data-ext>JustWatch</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((f.o || f.tr) + ' ' + (f.y || '') + ' fragman')}" data-ext>Fragman</a></div>
       <div id="fbz"><div class="acts">
-        <button class="btn pri" data-a="want">🍿 İzleyeceğim</button>
-        <button class="btn" data-a="seen">✅ İzledim</button>
-        <button class="btn" data-a="nope">🙅 Bana göre değil</button>
-        <button class="btn" data-a="next">↻ Başka öner</button>
+        <button class="btn pri" data-a="want">İzleyeceğim</button>
+        <button class="btn" data-a="seen">İzledim</button>
+        <button class="btn" data-a="nope">Bana göre değil</button>
+        <button class="btn" data-a="next">Başka öner</button>
       </div></div>
     </div></article>`;
 }
@@ -597,16 +640,16 @@ function bindRec() {
   z.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a;
     if (a === 'next') return findOne();
-    if (a === 'want') { setStatus(f.id, 'want'); learn(f, 0.8); save(); toast('Listene eklendi 🍿'); z.innerHTML = `<div class="fb"><p>"${esc(f.tr)}" izleme listende. Keyifli seyirler! 🍿</p><button class="btn pri w" id="nx">🎬 Bir tane daha bul</button></div>`; $('#nx').onclick = findOne; }
+    if (a === 'want') { setStatus(f.id, 'want'); learn(f, 0.8); save(); toast('Listene eklendi '); z.innerHTML = `<div class="fb"><p>"${esc(f.tr)}" izleme listende. Keyifli seyirler! </p><button class="btn pri w" id="nx">Bir tane daha bul</button></div>`; $('#nx').onclick = findOne; }
     if (a === 'seen') {
-      z.innerHTML = `<div class="fb"><p>Nasıldı? Cevabın sonraki önerilerimi şekillendirecek.</p><div class="acts" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" data-r="1">😍 Sevdim</button><button class="btn" data-r="0">😐 Fena değil</button><button class="btn" data-r="-1">👎 Sevmedim</button></div></div>`;
-      z.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { const r = +x.dataset.r; setStatus(f.id, r > 0 ? 'seen_like' : r < 0 ? 'seen_dislike' : 'seen'); learn(f, r > 0 ? 1 : r < 0 ? -0.8 : 0.1); save(); toast(r > 0 ? 'Harika, benzerlerini bulacağım! 😍' : r < 0 ? 'Not aldım, buna benzer önermeyeceğim.' : 'Tamamdır 👍'); findOne(); });
+      z.innerHTML = `<div class="fb"><p>Nasıldı? Cevabın sonraki önerilerimi şekillendirecek.</p><div class="acts" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" data-r="1">Sevdim</button><button class="btn" data-r="0">Fena değil</button><button class="btn" data-r="-1">Sevmedim</button></div></div>`;
+      z.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { const r = +x.dataset.r; setStatus(f.id, r > 0 ? 'seen_like' : r < 0 ? 'seen_dislike' : 'seen'); learn(f, r > 0 ? 1 : r < 0 ? -0.8 : 0.1); save(); toast(r > 0 ? 'Harika, benzerlerini bulacağım! ' : r < 0 ? 'Not aldım, buna benzer önermeyeceğim.' : 'Tamamdır '); findOne(); });
     }
     if (a === 'nope') {
       setStatus(f.id, 'nope'); learn(f, -0.7); save();
       z.innerHTML = `<div class="fb"><p>Anladım. Neyi sevmedin? (isteğe bağlı, beni daha iyi eğitir)</p><div class="chips">
         <button class="chip" data-w="genre">Türü</button><button class="chip" data-w="old">Çok eski</button><button class="chip" data-w="long">Çok uzun</button><button class="chip" data-w="dark">Fazla karanlık</button><button class="chip" data-w="lang">Dili / ülkesi</button><button class="chip" data-w="dir">Yönetmeni</button></div>
-        <div class="dockfoot"><button class="btn pri w" id="nx">↻ Başka öner</button></div></div>`;
+        <div class="dockfoot"><button class="btn pri w" id="nx">Başka öner</button></div></div>`;
       z.querySelectorAll('[data-w]').forEach(x => x.onclick = () => {
         x.classList.toggle('on'); const on = x.classList.contains('on') ? 1 : -1, L = S.learned, c = (o, k, v) => o[k] = clamp((o[k] || 0) + v * on, -4, 4);
         const w = x.dataset.w;
@@ -629,26 +672,26 @@ function renderList() {
   const segs = { want:'İzleyeceklerim', seen:'İzlediklerim', all:'Öneri geçmişi' };
   const H = S.hist.slice().reverse();
   const items = listSeg === 'want' ? H.filter(h => h.s === 'want') : listSeg === 'seen' ? H.filter(h => /^seen/.test(h.s)) : H;
-  const stIcon = { want:'🍿', seen_like:'😍', seen:'✅', seen_dislike:'👎', nope:'🙅', shown:'👀' };
+  const stIcon = { want:'', seen_like:'', seen:'', seen_dislike:'', nope:'', shown:'' };
   $('#p-list').innerHTML = `<h2 class="t">Listem</h2><p class="sub">Kaydettiklerin, izlediklerin ve sana önerdiğim her şey.</p>
     <div class="seg">${Object.keys(segs).map(k => `<button class="${k === listSeg ? 'on' : ''}" data-s="${k}">${segs[k]}</button>`).join('')}</div>
     ${items.length ? items.map(h => {
       const f = byId(h.id); const g = (f ? f.g : h.g) || ['dram'];
-      return `<div class="item"><div class="th" style="background:${grad(g)}">${GENRES[g[0]] ? GENRES[g[0]][1] : '🎬'}</div>
+      return `<div class="item"><div class="th" style="background:${grad(g)}"><span class="serif">${esc((h.t || '').charAt(0))}</span></div>
         <div class="ix"><b>${esc(h.t)}</b><small>${h.y || ''}${h.dir ? ' · ' + esc(h.dir) : ''}${listSeg === 'all' ? ' · ' + stIcon[h.s] : ''}</small></div>
-        <div class="ia">${h.s === 'want' ? `<button class="ib" title="İzledim, sevdim" data-act="like" data-id="${esc(h.id)}">😍</button><button class="ib" title="İzledim, sevmedim" data-act="dis" data-id="${esc(h.id)}">👎</button>` : ''}
-        ${h.s === 'shown' ? `<button class="ib" title="Listeye ekle" data-act="want" data-id="${esc(h.id)}">🍿</button>` : ''}
-        <button class="ib" title="JustWatch'ta ara" data-act="jw" data-id="${esc(h.id)}">🔎</button>
+        <div class="ia">${h.s === 'want' ? `<button class="ib" title="İzledim, sevdim" data-act="like" data-id="${esc(h.id)}"></button><button class="ib" title="İzledim, sevmedim" data-act="dis" data-id="${esc(h.id)}"></button>` : ''}
+        ${h.s === 'shown' ? `<button class="ib" title="Listeye ekle" data-act="want" data-id="${esc(h.id)}"></button>` : ''}
+        <button class="ib" title="JustWatch'ta ara" data-act="jw" data-id="${esc(h.id)}"></button>
         ${h.s !== 'shown' ? `<button class="ib" title="Kaldır" data-act="del" data-id="${esc(h.id)}">✕</button>` : ''}</div></div>`;
-    }).join('') : `<div class="empty"><div class="e">${listSeg === 'want' ? '🍿' : listSeg === 'seen' ? '🎞️' : '🕰️'}</div>${listSeg === 'want' ? 'Henüz listene film eklemedin.<br>Keşfet sekmesinde "İzleyeceğim" de.' : listSeg === 'seen' ? 'İzlediğin filmler burada görünecek.' : 'Henüz öneri yok.'}</div>`}`;
+    }).join('') : `<div class="empty"><div class="e">${listSeg === 'want' ? '' : listSeg === 'seen' ? '' : ''}</div>${listSeg === 'want' ? 'Henüz listene film eklemedin.<br>Keşfet sekmesinde "İzleyeceğim" de.' : listSeg === 'seen' ? 'İzlediğin filmler burada görünecek.' : 'Henüz öneri yok.'}</div>`}`;
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { listSeg = b.dataset.s; renderList(); });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const id = b.dataset.id, h = S.hist.slice().reverse().find(x => x.id === id); if (!h) return;
     const f = filmFromHist(h), a = b.dataset.act;
     if (a === 'jw') return openExt('https://www.justwatch.com/tr/arama?q=' + encodeURIComponent(h.o || h.t));
-    if (a === 'like') { h.s = 'seen_like'; learn(f, 0.6); toast('Harika! Benzerlerini bulacağım 😍'); }
-    if (a === 'dis') { h.s = 'seen_dislike'; learn(f, -1.2); toast('Not aldım 👍'); }
-    if (a === 'want') { h.s = 'want'; learn(f, 0.8); toast('Listene eklendi 🍿'); }
+    if (a === 'like') { h.s = 'seen_like'; learn(f, 0.6); toast('Harika! Benzerlerini bulacağım '); }
+    if (a === 'dis') { h.s = 'seen_dislike'; learn(f, -1.2); toast('Not aldım '); }
+    if (a === 'want') { h.s = 'want'; learn(f, 0.8); toast('Listene eklendi '); }
     if (a === 'del') { h.s = 'shown'; h.at = 0; }
     save(); renderList();
   });
@@ -658,30 +701,30 @@ function renderList() {
 function renderProfile(animate) {
   const p = S.profile, per = persona(), ai = S.ai, L = S.learned;
   const top = (o, sgn) => Object.entries(o).filter(x => sgn > 0 ? x[1] >= 0.8 : x[1] <= -0.8).sort((a, b) => sgn * (b[1] - a[1])).slice(0, 6);
-  const nm = (type, k) => type === 'g' ? (GENRES[k] ? GENRES[k][1] + ' ' + GENRES[k][0] : k) : type === 't' ? (MOODS[k] ? MOODS[k][1] + ' ' + MOODS[k][0] : k) : type === 'r' ? (REGIONS[k] ? REGIONS[k][1] + ' ' + REGIONS[k][0].replace(/ \(.*\)/, '') : k) : type === 'e' ? (ERAS[k] ? ERAS[k][0] : k) : '🎬 ' + k;
+  const nm = (type, k) => type === 'g' ? (GENRES[k] ? GENRES[k][0] : k) : type === 't' ? (MOODS[k] ? MOODS[k][0] : k) : type === 'r' ? (REGIONS[k] ? REGIONS[k][0].replace(/ \(.*\)/, '') : k) : type === 'e' ? (ERAS[k] ? ERAS[k][0] : k) : '' + k;
   const pos = [], neg = [];
   ['g', 't', 'd', 'r', 'e'].forEach(t => { top(L[t], 1).forEach(x => pos.push(nm(t, x[0]))); top(L[t], -1).forEach(x => neg.push(nm(t, x[0]))); });
   const nSeen = S.hist.filter(h => /^seen/.test(h.s)).length, nWant = S.hist.filter(h => h.s === 'want').length, nRec = S.hist.length;
   const edit = Q.filter(q => q.id !== 'name');
   $('#p-prof').innerHTML = `<h2 class="t">Film kişiliğin</h2><p class="sub">Cevaplarına ve geri bildirimlerine göre çıkardığım profil. İstediğin zaman düzenleyebilirsin.</p>
-    <div class="pcard"><span class="pe">${ai ? esc(ai.emoji) : per.e}</span><div class="k">${esc(p.name)} için analiz${ai ? ' · ✨ yapay zekâ' : ''}</div><h3 class="serif">${esc(ai ? ai.title : per.name)}</h3>
+    <div class="pcard"><div class="k">${esc(p.name)} için analiz${ai ? ' · yapay zekâ' : ''}</div><h3 class="serif">${esc(ai ? ai.title : per.name)}</h3>
       <p>${esc(ai ? ai.summary : per.desc)}</p>
-      <div class="traits">${per.vals.map(x => `<div class="tr"><span>${x.T.e} ${x.T.n}</span><div class="bar"><i data-w="${x.v}"></i></div><em>${x.v}</em></div>`).join('')}</div>
+      <div class="traits">${per.vals.map(x => `<div class="tr"><span>${x.T.n}</span><div class="bar"><i data-w="${x.v}"></i></div><em>${x.v}</em></div>`).join('')}</div>
     </div>
     <div class="stat"><div><b>${nRec}</b><small>öneri</small></div><div><b>${nWant}</b><small>listede</small></div><div><b>${nSeen}</b><small>izlendi</small></div></div>
-    <button class="btn pri w" style="margin-top:12px" id="gofind">🎬 Bana bir film bul</button>
-    ${S.settings.key ? `<button class="btn w" style="margin-top:8px" id="aian">✨ Yapay zekâyla yeniden analiz et</button>` : ''}
-    <div class="sec"><h4>🧠 Senden öğrendiklerim</h4><p class="q">Beğendiğin ve geçtiğin filmlerden çıkardıklarım.</p>
+    <button class="btn pri w" style="margin-top:12px" id="gofind">Bana bir film bul</button>
+    ${S.settings.key ? `<button class="btn w" style="margin-top:8px" id="aian">Yapay zekâyla yeniden analiz et</button>` : ''}
+    <div class="sec"><h4>Senden öğrendiklerim</h4><p class="q">Beğendiğin ve geçtiğin filmlerden çıkardıklarım.</p>
       ${pos.length || neg.length ? `<div class="learned">${pos.map(x => `<span class="p">+ ${esc(x)}</span>`).join('')}${neg.map(x => `<span class="n">− ${esc(x)}</span>`).join('')}</div>` : '<p class="q" style="margin:0">Henüz bir şey öğrenmedim. Önerilere tepki verdikçe burası dolacak.</p>'}
     </div>
-    <div class="sec"><h4>👤 Adın</h4><p class="q">Sana böyle hitap ediyorum.</p><form class="row" id="nf"><input class="inp" id="nm" value="${esc(p.name)}" maxlength="30"><button class="btn">Kaydet</button></form></div>
+    <div class="sec"><h4>Adın</h4><p class="q">Sana böyle hitap ediyorum.</p><form class="row" id="nf"><input class="inp" id="nm" value="${esc(p.name)}" maxlength="30"><button class="btn">Kaydet</button></form></div>
     ${edit.map(q => editSection(q)).join('')}
-    <button class="btn w" style="margin-top:16px" id="redo">🔁 Testi baştan çöz</button>`;
+    <button class="btn w" style="margin-top:16px" id="redo">Testi baştan çöz</button>`;
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'), animate ? 250 : 30));
   $('#nf').onsubmit = e => { e.preventDefault(); const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); toast('Kaydedildi'); } };
   $('#redo').onclick = () => startOnboarding(S.profile);
   $('#gofind').onclick = () => { tab('home'); findOne(); };
-  if ($('#aian')) $('#aian').onclick = async () => { const b = $('#aian'); b.disabled = true; b.textContent = '✨ Analiz ediliyor…'; try { await aiPersona(); toast('Yeni analiz hazır ✨'); } catch (e) { toast('Yapay zekâya ulaşılamadı: ' + e.message.slice(0, 60)); } renderProfile(true); };
+  if ($('#aian')) $('#aian').onclick = async () => { const b = $('#aian'); b.disabled = true; b.textContent = 'Analiz ediliyor…'; try { await aiPersona(); toast('Yeni analiz hazır '); } catch (e) { toast('Yapay zekâya ulaşılamadı: ' + e.message.slice(0, 60)); } renderProfile(true); };
   bindEdit();
 }
 function editSection(q) {
@@ -689,9 +732,9 @@ function editSection(q) {
   let body = '';
   if (q.type === 'multi' || q.type === 'single') {
     const v = p[q.id];
-    body = `<div class="chips">${q.options.map(o => { const on = q.type === 'multi' ? (v || []).includes(o.k) : v === o.k; return `<button class="chip${on ? ' on' : ''}" data-q="${q.id}" data-k="${o.k}">${o.e} ${esc(o.t)}</button>`; }).join('')}</div>`;
+    body = `<div class="chips">${q.options.map(o => { const on = q.type === 'multi' ? (v || []).includes(o.k) : v === o.k; return `<button class="chip${on ? ' on' : ''}" data-q="${q.id}" data-k="${o.k}">${esc(o.t)}</button>`; }).join('')}</div>`;
   } else if (q.type === 'films') {
-    body = `<div class="chips" style="margin-bottom:10px">${(p.loved || []).map((t, i) => `<button class="chip on" data-lf="${i}">🎬 ${esc(t)} ✕</button>`).join('') || '<span class="q" style="margin:0">Henüz film eklemedin.</span>'}</div>
+    body = `<div class="chips" style="margin-bottom:10px">${(p.loved || []).map((t, i) => `<button class="chip on" data-lf="${i}">${esc(t)} ✕</button>`).join('') || '<span class="q" style="margin:0">Henüz film eklemedin.</span>'}</div>
       <form class="row" id="lf"><input class="inp" id="lfi" placeholder="Film ekle…" autocomplete="off"><button class="btn">Ekle</button></form><div id="lfs"></div>`;
   }
   return `<div class="sec"><h4>${esc(q.title)}</h4><p class="q">${esc(q.q || '')}${q.type === 'multi' ? ' · birden fazla seçebilirsin' : ''}</p>${body}</div>`;
@@ -712,7 +755,7 @@ function bindEdit() {
 }
 function refreshPersona() {
   const per = persona(), card = document.querySelector('.pcard'); if (!card) return;
-  card.querySelector('.pe').textContent = per.e; card.querySelector('h3').textContent = per.name; card.querySelector('p').textContent = per.desc;
+  card.querySelector('h3').textContent = per.name; card.querySelector('p').textContent = per.desc;
   card.querySelector('.k').textContent = S.profile.name + ' için analiz';
   card.querySelectorAll('.bar i').forEach((b, ix) => b.style.width = per.vals[ix].v + '%');
   card.querySelectorAll('.tr em').forEach((b, ix) => b.textContent = per.vals[ix].v);
@@ -722,14 +765,14 @@ function refreshPersona() {
 function renderSettings() {
   const k = S.settings.key;
   $('#p-set').innerHTML = `<h2 class="t">Ayarlar</h2><p class="sub">Uygulama tamamen cihazında çalışır. Yapay zekâyı bağlamadığın sürece verilerin hiçbir yere gönderilmez.</p>
-    <div class="sec set"><h4>✨ Yapay zekâ bağlantısı <small style="color:var(--tx3);font-weight:500">(isteğe bağlı, ücretsiz)</small></h4>
+    <div class="sec set"><h4>Yapay zekâ bağlantısı <small style="color:var(--tx3);font-weight:500">(isteğe bağlı, ücretsiz)</small></h4>
       <p>Film Bul, kendi zevk motoruyla internetsiz çalışır. İstersen Google'ın <b>Gemini</b> yapay zekâsını bağlayarak katalogla sınırlı kalmadan, dünyadaki tüm filmler arasından öneri ve daha derin bir kişilik analizi alabilirsin.</p>
       <p style="font-size:13.5px">1. <a href="https://aistudio.google.com/apikey" data-ext>aistudio.google.com/apikey</a> adresine Google hesabınla gir.<br>2. "Create API key" ile ücretsiz anahtarını oluştur.<br>3. Anahtarı aşağıya yapıştır. Anahtar yalnızca bu cihazda saklanır.<br><small style="color:var(--tx3)">Bağladığında, öneri yapılabilmesi için film zevki özetin ve listen Google'ın yapay zekâsına gönderilir.</small></p>
-      <div class="row"><input class="inp" id="key" type="password" placeholder="API anahtarı (AIza…)" value="${esc(k)}" autocomplete="off" spellcheck="false"><button class="btn" id="eye" title="Göster">👁️</button></div>
+      <div class="row"><input class="inp" id="key" type="password" placeholder="API anahtarı (AIza…)" value="${esc(k)}" autocomplete="off" spellcheck="false"><button class="btn" id="eye" title="Göster"></button></div>
       <div class="dockfoot"><button class="btn pri" id="ks">Kaydet ve test et</button>${k ? '<button class="btn" id="kd">Bağlantıyı kaldır</button>' : ''}</div>
       <p id="kst" style="margin:10px 0 0;font-size:14px">${k ? `<span class="ok">● Bağlı</span>${S.settings.model ? ' · model: ' + esc(S.settings.model) : ''}` : '<span style="color:var(--tx3)">● Bağlı değil, kendi motorum kullanılıyor</span>'}</p>
     </div>
-    <div class="sec set"><h4>🗂️ Verilerin</h4><p>Profilin, listen ve öğrendiklerim bu cihazda saklanıyor.</p>
+    <div class="sec set"><h4>Verilerin</h4><p>Profilin, listen ve öğrendiklerim bu cihazda saklanıyor.</p>
       <div class="col"><button class="btn w" id="clh">Öneri geçmişini temizle (listen kalır)</button><button class="btn w" id="cll">Öğrendiklerimi sıfırla</button><button class="btn w" id="rst" style="color:var(--bad)">Her şeyi sil ve baştan başla</button></div></div>
     <div class="sec set"><h4>ℹ️ Hakkında</h4><p>Film Bul 1.0 · Katalogda ${CAT.length} film. "Nerede izlenir?" bilgisi için JustWatch'a yönlendirilirsin; platformlar sık değiştiği için en güncel bilgi oradadır.</p></div>`;
   document.querySelectorAll('#p-set [data-ext]').forEach(a => a.onclick = e => { e.preventDefault(); openExt(a.href); });
@@ -739,7 +782,7 @@ function renderSettings() {
     if (!v) { st.innerHTML = '<span class="err">Önce anahtarı yapıştır.</span>'; return; }
     S.settings.key = v; S.settings.model = ''; save();
     st.innerHTML = 'Test ediliyor…';
-    try { const m = await pickModel(); const j = await gemini('Yalnızca şu JSON\'u döndür: {"ok":true}', 0); if (!j.ok) throw new Error('Beklenmeyen cevap'); st.innerHTML = `<span class="ok">● Bağlandı!</span> · model: ${esc(m)}`; toast('Yapay zekâ bağlandı ✨'); aiPersona().catch(() => {}); setTimeout(renderSettings, 1500); }
+    try { const m = await pickModel(); const j = await gemini('Yalnızca şu JSON\'u döndür: {"ok":true}', 0); if (!j.ok) throw new Error('Beklenmeyen cevap'); st.innerHTML = `<span class="ok">● Bağlandı!</span> · model: ${esc(m)}`; toast('Yapay zekâ bağlandı '); aiPersona().catch(() => {}); setTimeout(renderSettings, 1500); }
     catch (e) {
       S.settings.key = ''; save();
       const m = e.message || '', tr = /key not valid|API_KEY_INVALID/i.test(m) ? 'Anahtar geçersiz. Tamamını doğru kopyaladığından emin ol.' : /quota|exhausted|429/i.test(m) ? 'Ücretsiz kullanım sınırı dolmuş, biraz sonra tekrar dene.' : /location|region|country/i.test(m) ? 'Bu hizmet bulunduğun bölgede kullanılamıyor.' : /fetch|network|abort/i.test(m) ? 'İnternet bağlantısı yok gibi görünüyor.' : m.slice(0, 140);
