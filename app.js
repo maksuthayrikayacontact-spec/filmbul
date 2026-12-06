@@ -351,6 +351,7 @@ async function gfetch(path, body, ms) {
 // Turkish, human explanation of a Gemini failure.
 function aiErr(e) {
   const m = (e && e.message) || '', st = e && e.status;
+  if (e && e.saved) return m;
   if (e && e.code === 'offline') return 'Cihaz internete bağlı değil.';
   if (e && e.code === 'timeout') return 'Google çok geç cevap verdi. Biraz sonra tekrar dene.';
   if (e && e.code === 'net') return 'Google\'ın sunucusuna ulaşılamadı. İnternetin varsa bir güvenlik duvarı, VPN ya da reklam engelleyici "generativelanguage.googleapis.com" adresini engelliyor olabilir.';
@@ -366,6 +367,9 @@ async function pickModel() {
   const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
   const cand = ms.filter(n => /^gemini-[\d.]+-flash$/.test(n)).sort((a, b) => parseFloat(b.slice(7)) - parseFloat(a.slice(7)));
   const alt = ms.filter(n => /^gemini-.*flash/.test(n) && !/(image|tts|audio|live|thinking|exp|preview|lite)/.test(n));
+  const lite = ms.filter(n => /^gemini-[\d.]+-flash-lite$/.test(n)).sort((a, b) => parseFloat(b.slice(7)) - parseFloat(a.slice(7)));
+  // Fallback order used when a model is slow or unavailable.
+  S.settings.models = [...new Set([...cand, ...alt, ...lite])].slice(0, 5);
   const m = cand[0] || alt[0] || ms.find(n => /^gemini/.test(n));
   if (!m) throw new Error('Uygun model bulunamadı');
   S.settings.model = m; save(); return m;
@@ -381,6 +385,12 @@ async function gcall(body, ms) {
   catch (e) {
     if (/not found|not supported/i.test(e.message)) { S.settings.model = ''; m = await pickModel(); j = await send(m); }
     else if (/thinking/i.test(e.message) && !noThinkCfg) { noThinkCfg = true; j = await send(m); }
+    else if (e.code === 'timeout' || e.status === 503 || e.status === 500 || e.status === 429) {
+      // That model is slow or busy: try the next one and remember it if it answers.
+      const next = (S.settings.models || []).find(x => x !== m);
+      if (!next) throw e;
+      j = await send(next); S.settings.models = [next, ...(S.settings.models || []).filter(x => x !== next)]; S.settings.model = next; save();
+    }
     else throw e;
   }
   const txt = (((j.candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.filter(x => !x.thought).map(x => x.text || '').join('') : '';
@@ -392,12 +402,27 @@ async function gcall(body, ms) {
 async function connectKey(v) {
   const old = { key:S.settings.key, model:S.settings.model };
   S.settings.key = cleanKey(v); S.settings.model = '';
-  try {
-    const m = await pickModel();
-    const j = await gemini('Yalnızca şu JSON\'u döndür: {"ok":true}', 0);
-    if (!j || !j.ok) throw new Error('Beklenmeyen cevap');
-    save(); return S.settings.model || m;
-  } catch (e) { S.settings.key = old.key; S.settings.model = old.model; save(); throw e; }
+  // 1) The models list proves the key is valid (fast). A wrong key fails here and the old one is kept.
+  try { await pickModel(); }
+  catch (e) { S.settings.key = old.key; S.settings.model = old.model; save(); throw e; }
+  save();
+  // 2) Find a model that actually answers quickly; the key stays saved even if all are busy right now.
+  let last = null;
+  for (const m of (S.settings.models || [S.settings.model]).slice(0, 4)) {
+    try {
+      const b = { contents:[{ role:'user', parts:[{ text:'Yalnızca şu JSON\'u döndür: {"ok":true}' }] }], generationConfig:{ temperature:0, responseMimeType:'application/json' } };
+      const tc = thinkCfg(m); if (tc) b.generationConfig.thinkingConfig = tc;
+      await gfetch('models/' + m + ':generateContent', b, 20000);
+      S.settings.model = m; S.settings.models = [m, ...S.settings.models.filter(x => x !== m)]; save();
+      return m;
+    } catch (e) {
+      last = e;
+      if (/thinking/i.test(e.message) && !noThinkCfg) { noThinkCfg = true; }
+      else if (!(e.code === 'timeout' || e.status >= 500 || e.status === 429 || /not found|not supported/i.test(e.message))) break;
+    }
+  }
+  const err = new Error('Anahtarın doğru ve kaydedildi, ama Google\'ın yapay zekâsı şu an cevap vermedi: ' + aiErr(last));
+  err.saved = true; throw err;
 }
 function gemini(prompt, temp) {
   return gcall({ contents:[{ role:'user', parts:[{ text:prompt }] }], generationConfig:{ temperature:temp == null ? 1 : temp, responseMimeType:'application/json' } });
