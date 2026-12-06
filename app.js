@@ -25,8 +25,8 @@ const MOODS = {
   ilham:['İlham almak',''], romantik:['Romantizm',''], akilbukucu:['Kafa yakan sürprizler',''], rahat:['Huzur & keyif',''],
   epik:['Destansı bir his',''], karanlik:['Karanlık atmosfer',''], tuhaf:['Sıra dışı & tuhaf',''], nostaljik:['Nostalji','']
 };
-const REGION_OF = { tr:'yerli', en:'hollywood', ja:'asya', ko:'asya', zh:'asya', hi:'asya', te:'asya',
-  fr:'avrupa', it:'avrupa', de:'avrupa', es:'avrupa', da:'avrupa', sv:'avrupa', ru:'avrupa', pl:'avrupa', pt:'dunya', fa:'dunya' };
+const REGION_OF = { tr:'yerli', en:'hollywood', ja:'asya', ko:'asya', zh:'asya', cmn:'asya', yue:'asya', hi:'asya', te:'asya', ta:'asya', ml:'asya', bn:'asya', th:'asya', id:'asya',
+  fr:'avrupa', it:'avrupa', de:'avrupa', es:'avrupa', da:'avrupa', sv:'avrupa', ru:'avrupa', pl:'avrupa', nl:'avrupa', no:'avrupa', nb:'avrupa', fi:'avrupa', cs:'avrupa', hu:'avrupa', el:'avrupa', ro:'avrupa', pt:'dunya', fa:'dunya' };
 const REGIONS = { yerli:['Türk filmleri',''], hollywood:['Hollywood / İngilizce',''], asya:['Asya (Kore, Japonya, Hindistan…)',''], avrupa:['Avrupa & Latin Amerika',''], dunya:['Dünya sineması (İran, Brezilya…)',''] };
 const LANG = { tr:'Türkçe', en:'İngilizce', ja:'Japonca', ko:'Korece', zh:'Çince', hi:'Hintçe', te:'Telugu', fr:'Fransızca', it:'İtalyanca', de:'Almanca', es:'İspanyolca', da:'Danca', sv:'İsveççe', ru:'Rusça', pl:'Lehçe', pt:'Portekizce', fa:'Farsça' };
 const ERAS = { klasik:['Klasikler (1980 öncesi)',''], e8090:["80'ler & 90'lar",''], e2000:["2000'ler",''], yeni:['Yeni filmler (2015+)',''] };
@@ -48,11 +48,21 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ================= catalog ================= */
 const norm = s => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
-const CAT = (window.FILMS || []).map((r, i) => {
-  const tags = r[7].split(',').filter(Boolean);
-  return { id:'f' + i, tr:r[0], o:r[1], y:r[2], min:r[3], dir:r[4], lang:r[5], reg:REGION_OF[r[5]] || 'dunya',
-    g:r[6].split(',').filter(Boolean), tags, pace:r[8], pop:r[9], blurb:r[10], key:norm(r[1]) + '|' + r[2], ntr:norm(r[0]), no:norm(r[1]) };
-});
+const mkFilm = (r, id) => ({ id, tr:r[0], o:r[1], y:r[2], min:r[3], dir:r[4], lang:r[5], reg:REGION_OF[r[5]] || 'dunya',
+  g:r[6].split(',').filter(Boolean), tags:r[7].split(',').filter(Boolean), pace:r[8], pop:r[9], blurb:r[10] || '', wtr:r[11] || '', wen:r[12] || '', imdb:r[13] || '', sc:r[14] || '',
+  key:norm(r[1]) + '|' + r[2], ntr:norm(r[0]), no:norm(r[1]) });
+// films.js: hand-written core catalog (ids f0..). films2.js: extended catalog from Wikidata (ids w0..), duplicates of the core skipped.
+const CAT = (window.FILMS || []).map((r, i) => mkFilm(r, 'f' + i));
+(function () {
+  const seen = new Map(); CAT.forEach(f => [f.ntr, f.no].forEach(n => [-1, 0, 1].forEach(d => seen.set(n + '|' + (f.y + d), f))));
+  (window.FILMS2 || []).forEach((r, i) => {
+    const ks = [norm(r[0]), norm(r[1]), norm((r[12] || '').replace(/\s*\(.*\)$/, ''))].filter(Boolean).map(n => n + '|' + r[2]);
+    const dup = ks.map(k => seen.get(k)).find(Boolean);
+    // Same film as a hand-written entry: keep that entry, but borrow the Wikipedia titles, IMDb id and scores.
+    if (dup) { if (!dup.imdb) Object.assign(dup, { wtr:r[11] || '', wen:r[12] || '', imdb:r[13] || '', sc:r[14] || '' }); return; }
+    const f = mkFilm(r, 'w' + i); ks.forEach(k => seen.set(k, f)); CAT.push(f);
+  });
+})();
 const byId = id => CAT.find(f => f.id === id);
 function findFilm(q) {
   const n = norm(q); if (!n) return null;
@@ -79,12 +89,12 @@ function openExt(url) { const w = window.open(url, '_blank', 'noopener'); if (!w
 /* ================= questions ================= */
 const opts = (o) => Object.keys(o).map(k => ({ k, t:o[k][0], e:o[k][1] }));
 const Q = [
-  { id:'name', type:'text', title:'Adın', ph:'Adını yaz…',
+  { id:'name', type:'text', title:'Adın', ph:'Adını yaz…', ask:'Merhaba! Sana nasıl hitap edelim?', sub:'4 kısa soruyla zevkini öğrenip sana göre filmler bulacağız.',
     bot:() => ['Merhaba! Ben Sine, kişisel film asistanın.', 'Seni biraz tanıyıp zevkine göre filmler bulacağım. Birkaç kısa soru soracağım, söz 2 dakikayı geçmeyecek.', 'Önce şunu sorayım: sana nasıl hitap edeyim?'] },
-  { id:'genres', type:'multi', min:1, title:'Sevdiğin türler', q:'Hangi film türlerini seversin?', options:opts(GENRES),
+  { id:'genres', type:'multi', min:1, title:'Sevdiğin türler', q:'Hangi film türlerini seversin?', options:opts(GENRES), ask:'Hangi türleri seversin?', sub:'İstediğin kadar seç. En sevdiklerini önce seçersen daha iyi olur.',
     bot:p => [`Tanıştığıma çok memnun oldum ${p.name}! `, 'Hangi türleri seversin? İstediğin kadar seç; en sevdiklerini ilk seçersen daha iyi anlarım.'],
     react:v => v.includes('korku') ? 'Korku da var, cesursun! ' : v.includes('animasyon') ? 'Animasyon seven biri, zevkine şimdiden güvendim. ' : v.length > 5 ? 'Her şeye açıksın, harika. ' : 'Not aldım. ' },
-  { id:'loved', type:'films', title:'Bayıldığın filmler', q:'En çok sevdiğin filmler',
+  { id:'loved', type:'films', title:'Bayıldığın filmler', q:'En çok sevdiğin filmler', ask:'En sevdiğin 1-3 film hangisi?', sub:'Bize en çok bunlar yol gösterir. Aklına gelmezse geçebilirsin.',
     bot:() => ['Şimdi işin en eğlenceli kısmı: bayıldığın 1-3 filmi yazar mısın? ', 'Bana en çok bunlar yol gösterir. Aklına gelmezse geçebilirsin.'],
     react:v => v.length ? `Harika seçimler! "${v[0]}" bana çok şey anlattı. ` : 'Sorun değil, diğer cevaplarından da çıkarırım. ' },
   { id:'moods', type:'multi', min:1, title:'Aradığın his', q:'Film izlerken ne hissetmek istersin?', options:opts(MOODS),
@@ -111,7 +121,7 @@ const Q = [
   { id:'gems', type:'single', title:'Popüler mi, keşif mi?', q:'Hangi tür önerileri seversin?',
     options:[{k:'pop',t:'Herkesin bildiği sağlam filmler',e:''},{k:'mix',t:'Karışık olsun',e:''},{k:'gem',t:'Az bilinen gizli hazineler',e:''}],
     bot:() => ['Popüler filmler mi, yoksa az bilinen gizli hazineler mi?'] },
-  { id:'avoid', type:'multi', min:0, title:'Hoşlanmadıkların', q:'Önermememi istediklerin', none:'Hiçbiri, her şeye açığım', options:opts(AVOID),
+  { id:'avoid', type:'multi', min:0, title:'Hoşlanmadıkların', q:'Önermememi istediklerin', none:'Hiçbiri, her şeye açığım', options:opts(AVOID), ask:'Görmek istemediğin bir şey var mı?', sub:'Bunları içeren filmleri hiç önermeyiz.',
     bot:() => ['Ve son olarak: kesinlikle görmek istemediğin şeyler var mı? '] }
 ];
 
@@ -395,7 +405,7 @@ async function gcall(body, ms) {
   }
   const txt = (((j.candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.filter(x => !x.thought).map(x => x.text || '').join('') : '';
   const s = txt.replace(/^```(json)?/i, '').replace(/```\s*$/, '').trim();
-  if (s.indexOf('{') < 0) throw new Error('Yapay zekâ boş cevap verdi');
+  if (s.indexOf('{') < 0) throw new Error('Boş cevap geldi');
   return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
 }
 // Save a key only after a real round trip works; the previous key is kept if the new one fails.
@@ -421,7 +431,7 @@ async function connectKey(v) {
       else if (!(e.code === 'timeout' || e.status >= 500 || e.status === 429 || /not found|not supported/i.test(e.message))) break;
     }
   }
-  const err = new Error('Anahtarın doğru ve kaydedildi, ama Google\'ın yapay zekâsı şu an cevap vermedi: ' + aiErr(last));
+  const err = new Error('Anahtarın doğru ve kaydedildi, ama Google şu an cevap vermedi: ' + aiErr(last));
   err.saved = true; throw err;
 }
 function gemini(prompt, temp) {
@@ -482,15 +492,6 @@ function mapGenres(a) {
   const out = []; (a || []).forEach(x => { const n = norm(x); for (const k in GENRES) { if (n.includes(norm(GENRES[k][0]).split(' ')[0]) || n.includes(k)) { if (!out.includes(k)) out.push(k); } } if (/bilim/.test(n) && !out.includes('bilimkurgu')) out.push('bilimkurgu'); if (/suc|crime/.test(n) && !out.includes('suc')) out.push('suc'); });
   return out.length ? out : ['dram'];
 }
-async function aiPersona() {
-  const prompt = `Sen "Sine" adında Türkçe konuşan bir film asistanısın. Aşağıdaki cevaplara göre kullanıcının film kişiliğini analiz et.
-${profileText()}
-Yalnızca şu JSON'u döndür: {"title":"2-4 kelimelik yaratıcı bir film kişiliği adı","emoji":"tek emoji","summary":"kullanıcıya 'sen' diye hitap eden, sıcak ve isabetli 3-4 cümlelik kişilik analizi"}`;
-  const j = await gemini(prompt, 0.9);
-  if (!j.title || !j.summary) throw new Error('Boş cevap');
-  S.ai = { title:j.title, emoji:j.emoji || '', summary:j.summary, at:Date.now() }; save();
-  return S.ai;
-}
 
 /* ================= posters ================= */
 // The film's own Wikipedia page image (its poster), looked up at runtime and shown from Wikimedia's servers; cached per device.
@@ -521,7 +522,9 @@ function posterFor(f) {
   return posterJobs[k] = (async () => {
     let u = '';
     try {
-      u = pickFrom(await wikiPages('en.wikipedia.org', 'titles=' + enc([`${o} (${y} film)`, `${o} (film)`, o].join('|'))));
+      if (f.wen) u = pickFrom((await wikiPages('en.wikipedia.org', 'titles=' + enc(f.wen))).map(p => Object.assign(p, { description:(p.description || '') + ' film' })));
+      if (!u && f.wtr) u = pickFrom((await wikiPages('tr.wikipedia.org', 'titles=' + enc(f.wtr))).map(p => Object.assign(p, { description:(p.description || '') + ' film' })));
+      if (!u) u = pickFrom(await wikiPages('en.wikipedia.org', 'titles=' + enc([`${o} (${y} film)`, `${o} (film)`, o].join('|'))));
       if (!u) u = pickFrom(await wikiPages('en.wikipedia.org', 'generator=search&gsrlimit=4&gsrsearch=' + enc(`${o} ${y || ''} film`)));
       if (!u && (f.lang === 'tr' || f.tr !== o)) u = pickFrom(await wikiPages('tr.wikipedia.org', 'generator=search&gsrlimit=4&gsrsearch=' + enc(`${f.tr || o} ${y || ''} film`)));
       PC[k] = u; savePC();
@@ -536,296 +539,65 @@ function posterInner(f, url) {
     : `<span class="em serif">${esc((f.tr || '').charAt(0))}</span>`;
 }
 
+/* ================= summaries for the extended catalog ================= */
+// The opening paragraph of the film's Wikipedia article (Turkish when it exists). Intros describe the premise, not the ending.
+const SKEY = 'filmbul.sum';
+let SC = {}; try { SC = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { SC = {}; }
+function langName(f) {
+  if (!f.lang) return f.langName || '';
+  if (LANG[f.lang]) return LANG[f.lang];
+  try { const n = new Intl.DisplayNames(['tr'], { type:'language' }).of(f.lang); return n && n !== f.lang ? n.charAt(0).toLocaleUpperCase('tr') + n.slice(1) : ''; } catch (e) { return ''; }
+}
+const sumJobs = {};
+function summaryFor(f) {
+  if (f.blurb) return Promise.resolve(f.blurb);
+  const k = f.id; if (k in SC) return Promise.resolve(SC[k]);
+  if (sumJobs[k]) return sumJobs[k];
+  const one = async (host, title) => {
+    const r = await fetch('https://' + host + '/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=4&titles=' + encodeURIComponent(title));
+    const j = await r.json(); const p = ((j.query || {}).pages || [])[0];
+    return p && p.extract ? p.extract.replace(/\s*\([^()]*\)/g, '').replace(/\s+/g, ' ').trim() : '';
+  };
+  return sumJobs[k] = (async () => {
+    let s = '';
+    try {
+      if (f.wtr) s = await one('tr.wikipedia.org', f.wtr);
+      if (!s && f.wen) { s = await one('en.wikipedia.org', f.wen); if (s) s += ' (İngilizce Vikipedi özetinden)'; }
+      SC[k] = s;
+      try { const ks = Object.keys(SC); ks.slice(0, Math.max(0, ks.length - 400)).forEach(x => delete SC[x]); localStorage.setItem(SKEY, JSON.stringify(SC)); } catch (e) {}
+    } catch (e) {}
+    delete sumJobs[k];
+    return s;
+  })();
+}
+
 /* ================= onboarding ================= */
-/* ---------- voice: speaking ---------- */
-// Android app: native TextToSpeech through window.FBNative. Elsewhere: the browser's speechSynthesis with a Turkish voice.
-const VO = { res:null };
-const hasNative = () => { try { return !!(window.FBNative && window.FBNative.ready()); } catch (e) { return false; } };
-function trVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
-  return vs.find(v => /natural|online|neural|premium|enhanced/i.test(v.name)) || vs[0] || null;
-}
-if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => updVoiceBtn(); }
-const canSpeak = () => hasNative() || !!trVoice();
-const voiceOn = () => S.settings.voice !== false && canSpeak();
-function unlockSpeech() { try { if (!hasNative() && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} }
-window.__fbSpoke = () => { const r = VO.res; VO.res = null; talking(false); if (r) r(); };
-function speak(text) {
-  hush();
-  return new Promise(res => {
-    const t = String(text || '').replace(/[*_#"“”]/g, '').trim();
-    if (!t || !voiceOn()) return res();
-    VO.res = res; talking(true);
-    const fin = () => { if (VO.res === res) window.__fbSpoke(); };
-    setTimeout(fin, 2500 + t.length * 95);
-    if (hasNative()) { try { window.FBNative.speak(t); } catch (e) { fin(); } return; }
-    const v = trVoice(), u = new SpeechSynthesisUtterance(t);
-    u.voice = v; u.lang = v.lang; u.rate = 1.04; u.onend = fin; u.onerror = fin;
-    speechSynthesis.speak(u);
-  });
-}
-function hush() {
-  try { if (hasNative()) window.FBNative.stop(); else if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
-  if (VO.res) window.__fbSpoke();
-}
-function talking(on) { const w = $('#onb .who span'); if (w) w.textContent = on ? 'Konuşuyor…' : 'Film asistanın'; const a = $('#onb .av'); if (a) a.classList.toggle('talk', on); }
-function updVoiceBtn() {
-  const b = $('#vbtn'); if (!b) return;
-  b.classList.toggle('hide', !canSpeak()); b.classList.toggle('off', S.settings.voice === false);
-  b.title = S.settings.voice === false ? 'Sesi aç' : 'Sesi kapat';
-  const tg = $('.vtog'); if (tg) { tg.classList.toggle('hide', !canSpeak()); tg.querySelector('input').checked = S.settings.voice !== false; }
-}
-
-/* ---------- voice: listening ---------- */
-// Records the answer as 16 kHz WAV and sends it to Gemini, which hears Turkish well on every platform (WebView2, Android, iOS).
-const Mic = {
-  ok:() => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !!(window.AudioContext || window.webkitAudioContext),
-  s:null,
-  async start(onLevel, onAuto) {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } });
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
-    const st = { stream, ctx, src, proc, chunks:[], heard:false, quiet:0, total:0, fired:false };
-    proc.onaudioprocess = e => {
-      const d = e.inputBuffer.getChannelData(0); st.chunks.push(new Float32Array(d));
-      let q = 0; for (let i = 0; i < d.length; i += 2) q += d[i] * d[i];
-      const rms = Math.sqrt(q / (d.length / 2)), dur = d.length / ctx.sampleRate;
-      st.total += dur; onLevel && onLevel(rms);
-      if (rms > 0.018) { st.heard = true; st.quiet = 0; } else if (st.heard) st.quiet += dur;
-      if (!st.fired && ((st.heard && st.quiet > 1.5) || st.total > 25 || (!st.heard && st.total > 9))) { st.fired = true; onAuto && onAuto(); }
-    };
-    src.connect(proc); proc.connect(ctx.destination);
-    this.s = st;
-  },
-  stop() {
-    const st = this.s; if (!st) return null; this.s = null;
-    try { st.proc.disconnect(); st.src.disconnect(); } catch (e) {}
-    st.stream.getTracks().forEach(t => t.stop());
-    const rate = st.ctx.sampleRate; try { st.ctx.close(); } catch (e) {}
-    if (!st.heard && st.total < 1) return null;
-    let n = 0; st.chunks.forEach(c => n += c.length);
-    const all = new Float32Array(n); let o = 0; st.chunks.forEach(c => { all.set(c, o); o += c.length; });
-    const ratio = rate / 16000, len = Math.floor(n / ratio), pcm = new Int16Array(len);
-    for (let i = 0; i < len; i++) {
-      const a = Math.floor(i * ratio), b = Math.min(n, Math.floor((i + 1) * ratio)); let s = 0;
-      for (let j = a; j < b; j++) s += all[j];
-      const v = Math.max(-1, Math.min(1, s / Math.max(1, b - a))); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
-    }
-    const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf), w = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p + i, s.charCodeAt(i)); };
-    w(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
-    new Int16Array(buf, 44).set(pcm);
-    const u8 = new Uint8Array(buf); let bin = '';
-    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-    return btoa(bin);
-  },
-  cancel() { const st = this.s; if (!st) return; this.s = null; try { st.proc.disconnect(); st.src.disconnect(); st.ctx.close(); } catch (e) {} st.stream.getTracks().forEach(t => t.stop()); }
-};
-const MIC_SVG = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
-
+// A short, plain 4-question setup: one question per screen, no chat persona.
 let ans = {}, step = 0;
-const QS = () => Q.filter(q => ['name', 'genres', 'loved', 'moods', 'avoid'].includes(q.id));
+const QS = () => Q.filter(q => ['name', 'genres', 'loved', 'avoid'].includes(q.id));
 const chat = () => $('#chat');
-function scrollChat() { const c = chat(); requestAnimationFrame(() => c.scrollTop = c.scrollHeight); }
-async function botSay(lines, quiet) {
-  if (!quiet) speak(lines.join(' '));
-  for (const l of lines) {
-    const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>';
-    chat().appendChild(t); scrollChat();
-    await sleep(Math.min(1300, 380 + l.length * 13));
-    t.className = 'msg bot'; t.textContent = l; scrollChat();
-    await sleep(160);
-  }
-}
-function meSay(t) { const m = document.createElement('div'); m.className = 'msg me'; m.textContent = t; chat().appendChild(m); scrollChat(); }
-
-/* ---------- welcome ---------- */
+function scrollChat() {}
 function startOnboarding(prefill) {
   ans = prefill ? JSON.parse(JSON.stringify(prefill)) : {};
   step = 0; chat().innerHTML = ''; $('#dock').innerHTML = ''; $('#dock').classList.remove('tall');
-  show('onb'); $('#onb').classList.add('welcome'); renderWelcome(); updVoiceBtn();
+  show('onb'); runStep();
 }
-function renderWelcome(editKey) {
-  const k = S.settings.key && !editKey;
-  $('#wel').innerHTML = `
-    <div class="whero"><div class="vorb"><span></span><img src="icons/icon-192.png" alt=""></div>
-      <h1>Merhaba, ben Sine.</h1>
-      <p>Senin film asistanınım. Kısa bir sohbetle zevkini tanıyıp sana tam göre filmler bulacağım. Sorularıma <b>sesli</b> ya da <b>yazarak</b> cevap verebilirsin.</p></div>
-    <div class="wcard">
-      ${k ? `<p class="wok"><span class="ok">●</span> Gemini anahtarın kayıtlı. Hazırım.</p>`
-        : `<h4>Gemini anahtarın</h4>
-      <p class="wsm">Sohbeti Google Gemini yapay zekâsıyla yapıyorum. Ücretsiz anahtarını <a href="https://aistudio.google.com/apikey" data-ext>aistudio.google.com/apikey</a> sayfasından alıp buraya yapıştır. Anahtar yalnızca bu cihazda saklanır.</p>
-      <div class="row"><input class="inp" id="wkey" type="password" placeholder="Anahtarı yapıştır (AIza…)" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn" id="weye" type="button" title="Göster">Göster</button></div>`}
-      <p id="wst" class="wst"></p>
-      <button class="btn pri w" id="wgo">${MIC_SVG}Sohbete başla</button>
-      ${k ? '<button class="lnk" id="wchg">Anahtarı değiştir</button>' : ''}
-    </div>
-    <button class="btn w" id="wquick">Anahtarsız devam et · 5 kısa soru</button>
-    <label class="vtog${canSpeak() ? '' : ' hide'}"><input type="checkbox" id="wvoice"${S.settings.voice !== false ? ' checked' : ''}> Sine sesli konuşsun</label>`;
-  $('#wel').querySelectorAll('[data-ext]').forEach(a => a.onclick = e => { e.preventDefault(); openExt(a.href); });
-  if ($('#weye')) $('#weye').onclick = () => { const i = $('#wkey'); i.type = i.type === 'password' ? 'text' : 'password'; };
-  if ($('#wchg')) $('#wchg').onclick = () => renderWelcome(true);
-  if ($('#wvoice')) $('#wvoice').onchange = e => { S.settings.voice = e.target.checked; save(); updVoiceBtn(); };
-  $('#wquick').onclick = () => { unlockSpeech(); startQuick(); };
-  $('#wgo').onclick = async () => {
-    unlockSpeech();
-    const st = $('#wst'), b = $('#wgo');
-    if (!k) {
-      const v = cleanKey($('#wkey').value);
-      if (!v) { st.innerHTML = '<span class="err">Önce anahtarını yapıştır ya da anahtarsız devam et.</span>'; $('#wkey').focus(); return; }
-      b.disabled = true; st.textContent = 'Anahtarı deniyorum…';
-      try { await connectKey(v); }
-      catch (e) { b.disabled = false; st.innerHTML = `<span class="err">${esc(aiErr(e))}</span>`; return; }
-    }
-    startInterview();
-  };
-}
-function toChat() { $('#onb').classList.remove('welcome'); chat().innerHTML = ''; $('#dock').innerHTML = ''; }
-
-/* ---------- short test without a key ---------- */
-function startQuick() { toChat(); $('#onb').classList.remove('ai'); step = 0; runStep(); }
-async function runStep() {
+function runStep() {
   const qs = QS();
   $('#progbar').style.width = Math.round(step / qs.length * 100) + '%';
+  $('#qnum').textContent = step < qs.length ? `Soru ${step + 1} / ${qs.length}` : '';
   if (step >= qs.length) return finishOnboarding();
-  const q = qs[step]; $('#dock').innerHTML = '';
-  await botSay(q.bot(ans));
+  const q = qs[step];
+  chat().innerHTML = `<div class="qhead"><h2>${esc(q.ask)}</h2>${q.sub ? `<p>${esc(q.sub)}</p>` : ''}</div>`;
+  $('#dock').innerHTML = '';
   renderDock(q);
+  if (step > 0) { const b = document.createElement('button'); b.className = 'lnk qback'; b.textContent = '‹ Geri'; b.onclick = () => { step--; runStep(); }; chat().appendChild(b); }
 }
 
-/* ---------- AI interview (Gemini asks, the user answers by voice or text) ---------- */
-const IV = { conv:[], turns:0, busy:false, ui:'text', name:'' };
-const keyList = o => Object.keys(o).map(k => `${k} (${o[k][0]})`).join(', ');
-function ivSystem() {
-  const re = S.profile && S.profile.name;
-  return `Sen "Sine"sin: Film Bul uygulamasının sıcak, samimi, kısa ve net konuşan Türkçe sesli film asistanı. Yeni bir kullanıcıyla tanışıp film zevkini öğrenmek için kısa bir sohbet yapıyorsun. Söylediğin her şey sesli okunacak.
-KURALLAR
-- Her mesajında TEK soru sor. "say" en fazla 2 kısa cümle olsun (en fazla 35 kelime). Emoji, madde işareti, markdown, tırnak kullanma.
-- ${re ? `Kullanıcı daha önce tanıştı, adı ${S.profile.name}. Adını sorma; "Tekrar hoş geldin" de ve zevkini tazelemek için ilk soruya geç.` : 'İlk mesajında kendini bir cümleyle tanıt ve kullanıcının adını sor.'}
-- Sonra şunları öğren, cevaplardan zaten anlaşılanı tekrar sorma: 1) sevdiği film türleri (bu soruyu sorarken ui:"genres" ver; ekranda resimli tür kartları çıkar). 2) en sevdiği 1-3 film (ui:"films"). 3) film izlerken ne hissetmek istediği. 4) kesinlikle görmek istemedikleri (ör. korku, kan, çok uzun film, altyazı). Gerekirse bir soru daha sorabilirsin (tempo, kiminle izlediği ya da eski/yeni film tercihi). Toplam en fazla 6 soru.
-- Her cevaba önce çok kısa ve doğal bir tepki ver (adıyla hitap edebilirsin), sonra sıradaki soruyu sor. Cevabı belirsizse tahmin et, ısrar etme.
-- Kullanıcı ses kaydı gönderdiyse söylediğini "heard" alanına Türkçe olarak aynen yaz. Kayıt anlaşılmıyorsa heard:"" ver ve kibarca tekrar söylemesini iste. Yazılı cevapta heard alanına cevabı aynen yaz.
-- "options": soruna uygun 3-6 kısa hazır cevap (ör. his sorusunda "Kahkaha", "Heyecan"). Ad ve film sorularında boş dizi.
-- Kullanıcı "bitir", "yeter", "geç" derse ya da yeterince öğrendiysen done:true ver; "say" alanında kısaca teşekkür et, profilini hazırladığını söyle; "profile" alanını eksiksiz doldur.
-PROFILE ALANLARI (yalnızca bu anahtarları kullan):
-- name: kullanıcının adı
-- genres: sevdiği sıraya göre şunlardan: ${keyList(GENRES)}
-- loved: sevdiği filmlerin adları (dizi)
-- moods: şunlardan: ${keyList(MOODS)}
-- avoid: şunlardan: ${keyList(AVOID)}
-- pace: "1" yavaş, "2" dengeli, "3" hızlı, "0" fark etmez
-- eras: şunlardan (boş = fark etmez): ${keyList(ERAS)}
-- regions: şunlardan (boş = hepsi): ${keyList(REGIONS)}
-- company: alone, partner, family, friends ya da ""
-- gems: pop (bilinen filmler), mix, gem (az bilinen)
-- persona_title: 2-4 kelimelik yaratıcı film kişiliği adı
-- persona_summary: kullanıcıya "sen" diye hitap eden, sıcak ve isabetli 3-4 cümlelik kişilik analizi
-Yalnızca şu JSON'u döndür: {"heard":"","say":"","ui":"text","options":[],"done":false,"profile":null}  (ui: "text", "genres" ya da "films")`;
-}
-async function startInterview() {
-  toChat(); $('#onb').classList.add('ai');
-  IV.conv = []; IV.turns = 0; IV.name = (S.profile && S.profile.name) || '';
-  ivSend([{ text:`[Uygulama açıldı. ${greet()} vakti.]` }], null);
-}
-async function ivSend(parts, bubble, retry) {
-  if (IV.busy) return; IV.busy = true; hush();
-  IV.turns++;
-  if (IV.turns >= 8) parts = parts.concat([{ text:'[Sistem: Yeterli bilgi toplandı. Şimdi done:true ver ve profili doldur.]' }]);
-  if (!retry) IV.conv.push({ role:'user', parts });
-  $('#dock').innerHTML = '<div class="thinking"><i></i><i></i><i></i></div>';
-  const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>'; chat().appendChild(t); scrollChat();
-  let j;
-  try {
-    j = await gcall({ systemInstruction:{ parts:[{ text:ivSystem() }] }, contents:IV.conv, generationConfig:{ temperature:0.8, responseMimeType:'application/json' } }, 45000);
-    if (!j || !j.say) throw new Error('Yapay zekâ boş cevap verdi');
-  } catch (e) {
-    t.remove(); IV.busy = false; IV.turns--;
-    const m = document.createElement('div'); m.className = 'msg bot err'; m.textContent = 'Bağlantıda sorun oldu: ' + aiErr(e); chat().appendChild(m); scrollChat();
-    $('#dock').innerHTML = `<div class="dockfoot"><button class="btn pri" id="rtry">Tekrar dene</button><button class="btn" id="rq">Kısa teste geç</button></div>`;
-    $('#rtry').onclick = () => { m.remove(); ivSend(parts, bubble, true); };
-    $('#rq').onclick = () => startQuick();
-    return;
-  }
-  t.remove(); IV.busy = false;
-  const hasAudio = parts.some(p => p.inlineData);
-  if (hasAudio) {
-    const heard = String(j.heard || '').trim();
-    IV.conv[IV.conv.length - 1] = { role:'user', parts:[{ text:heard ? heard : '(anlaşılmayan ses kaydı)' }] };
-    if (bubble) { if (heard) { bubble.classList.remove('rec'); bubble.textContent = heard; } else bubble.remove(); }
-  }
-  IV.conv.push({ role:'model', parts:[{ text:JSON.stringify({ heard:j.heard || '', say:j.say, ui:j.ui || 'text', options:j.options || [], done:!!j.done, profile:j.done ? j.profile : null }) }] });
-  if (j.profile && j.profile.name) IV.name = String(j.profile.name);
-  $('#progbar').style.width = Math.min(95, IV.turns * 16) + '%';
-  if (j.done && j.profile) { await botSay([j.say]); return finishAI(j.profile); }
-  IV.ui = j.ui || 'text';
-  await botSay([j.say]);
-  ivDock(j);
-}
-function ivDock(j) {
-  const d = $('#dock'), ui = j.ui || 'text', opts = (j.options || []).filter(x => typeof x === 'string' && x.length < 40).slice(0, 6);
-  const sel = new Set();
-  d.classList.toggle('tall', ui === 'genres');
-  d.innerHTML = `${ui === 'genres' ? `<p class="hint">Kartlara dokun ya da sesli söyle</p><div class="gcards">${Object.keys(GENRES).map(k => genreCard(k, false)).join('')}</div><div class="dockfoot"><button class="btn pri" id="gok" disabled>Seçtiklerim bu kadar</button></div>` : ''}
-    ${opts.length ? `<div class="chips qopts">${opts.map(o => `<button class="chip" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
-    <form class="talk" id="f">
-      ${Mic.ok() ? `<button type="button" class="mic" id="mic" title="Sesli cevap ver">${MIC_SVG}<span class="lvl"></span></button>` : ''}
-      <input class="inp" id="ti" placeholder="${Mic.ok() ? 'Mikrofona dokun ya da yaz…' : 'Cevabını yaz…'}" autocomplete="off" maxlength="300">
-      <button class="send" id="snd" title="Gönder"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </form><div id="sg"></div>
-    <button class="lnk" id="ivend">Yeterli, profilimi çıkar</button>`;
-  const i = $('#ti'), sg = $('#sg');
-  const sendText = v => { v = v.trim(); if (!v || IV.busy) return; meSay(v); ivSend([{ text:v }], null); };
-  $('#f').onsubmit = e => { e.preventDefault(); sendText(i.value); };
-  d.querySelectorAll('[data-o]').forEach(b => b.onclick = () => sendText(b.dataset.o));
-  $('#ivend').onclick = () => { meSay('Bu kadar yeter, profilimi çıkar.'); ivSend([{ text:'Bu kadar yeter, profilimi çıkar. [Sistem: done:true ver ve profili doldur.]' }], null); };
-  if (ui === 'films') i.oninput = () => { const r = searchFilms(i.value, 4); sg.innerHTML = r.length ? `<div class="sugg">${r.map(f => `<button type="button" data-t="${esc(f.tr)}">${esc(f.tr)} <small>· ${f.y}</small></button>`).join('')}</div>` : ''; sg.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const cur = i.value.split(',').slice(0, -1).map(x => x.trim()).filter(Boolean); cur.push(b.dataset.t); i.value = cur.join(', ') + ', '; sg.innerHTML = ''; i.focus(); }); };
-  if (ui === 'genres') {
-    d.querySelectorAll('.gcard').forEach(b => b.onclick = () => { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.classList.toggle('on'); $('#gok').disabled = !sel.size; });
-    $('#gok').onclick = () => { const names = [...sel].map(k => GENRES[k][0]); meSay(names.join(', ')); ivSend([{ text:'Sevdiğim türler (sırayla): ' + names.join(', ') + ' [anahtarlar: ' + [...sel].join(',') + ']' }], null); };
-  }
-  const mic = $('#mic');
-  if (mic) mic.onclick = async () => {
-    if (Mic.s) return micDone();
-    hush();
-    try {
-      mic.classList.add('on'); i.value = ''; i.placeholder = 'Dinliyorum… bitirince tekrar dokun'; i.disabled = true;
-      await Mic.start(l => { const s = mic.querySelector('.lvl'); if (s) s.style.transform = `scale(${1 + Math.min(1, l * 9)})`; }, () => micDone());
-    } catch (e) {
-      mic.classList.remove('on'); i.disabled = false; i.placeholder = 'Cevabını yaz…';
-      toast(/NotAllowed|Permission|denied/i.test(e.name + e.message) ? 'Mikrofon izni verilmedi. İstersen yazarak cevap verebilirsin.' : 'Mikrofon açılamadı. Yazarak cevap verebilirsin.');
-    }
-  };
-  function micDone() {
-    const b64 = Mic.stop(); mic.classList.remove('on'); i.disabled = false; i.placeholder = 'Mikrofona dokun ya da yaz…';
-    if (!b64) { toast('Sesini duyamadım, tekrar dene ya da yaz.'); return; }
-    const m = document.createElement('div'); m.className = 'msg me rec'; m.innerHTML = MIC_SVG + ' Sesli cevap'; chat().appendChild(m); scrollChat();
-    ivSend([{ inlineData:{ mimeType:'audio/wav', data:b64 } }, { text:'(Yukarıdaki ses kaydı kullanıcının cevabı.)' }], m);
-  }
-  scrollChat();
-  if (ui !== 'genres' && !('ontouchstart' in window)) setTimeout(() => i.focus(), 60);
-}
-function finishAI(pr) {
-  const arr = a => Array.isArray(a) ? a : typeof a === 'string' && a ? a.split(/\s*,\s*/) : [];
-  const keys = (a, o) => [...new Set(arr(a).map(x => norm(String(x)).replace(/ /g, '')).filter(k => o[k]))];
-  const one = (v, ok, d) => ok.includes(String(v)) ? String(v) : d;
-  const p = {
-    name:String(pr.name || IV.name || (S.profile && S.profile.name) || 'Sinemasever').slice(0, 30),
-    genres:keys(pr.genres, GENRES), loved:arr(pr.loved).map(String).filter(Boolean).slice(0, 5), moods:keys(pr.moods, MOODS),
-    avoid:keys(pr.avoid, AVOID), pace:one(pr.pace, ['0', '1', '2', '3'], '0'), eras:keys(pr.eras, ERAS), regions:keys(pr.regions, REGIONS),
-    company:one(pr.company, ['alone', 'partner', 'family', 'friends'], undefined), gems:one(pr.gems, ['pop', 'mix', 'gem'], 'mix'), via:'ai'
-  };
-  p.name = p.name.replace(/^./, c => c.toLocaleUpperCase('tr'));
-  if (!p.genres.length) p.genres = ['dram', 'komedi'];
-  ans = p;
-  const per = pr.persona_title && pr.persona_summary ? { title:String(pr.persona_title), emoji:'', summary:String(pr.persona_summary), at:Date.now() } : null;
-  finishOnboarding(per);
-}
 function renderDock(q) {
   const d = $('#dock');
   if (q.type === 'text') {
-    d.innerHTML = `<form class="row" id="f"><input class="inp" id="ti" maxlength="30" placeholder="${esc(q.ph)}" autocomplete="off" value="${esc(ans.name || '')}"><button class="btn pri" style="padding:13px 18px">Gönder</button></form>`;
+    d.innerHTML = `<form class="row" id="f"><input class="inp" id="ti" maxlength="30" placeholder="${esc(q.ph)}" autocomplete="off" value="${esc(ans.name || '')}"><button class="btn pri" style="padding:13px 18px">Devam</button></form>`;
     const i = $('#ti'); setTimeout(() => i.focus(), 50);
     $('#f').onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (!v) { i.focus(); return; } answer(q, v.replace(/^./, c => c.toLocaleUpperCase('tr')), v); };
   } else if (q.type === 'single') {
@@ -870,34 +642,30 @@ function genreCard(k, on) {
     <span class="gimgs">${ppl.map((n, i) => `<img src="img/g/${k}-${i + 1}.jpg" alt="${esc(n)}" loading="lazy" onerror="this.remove()">`).join('')}<span class="gmono">${esc(GENRES[k][0].charAt(0))}</span></span>
     <span class="gtx"><b>${esc(GENRES[k][0])}</b><small>${esc(ppl.join(', '))}</small></span><i class="gck"></i></button>`;
 }
-async function answer(q, v, shown) {
-  ans[q.id] = v; $('#dock').innerHTML = ''; $('#dock').classList.remove('tall'); meSay(shown);
-  if (q.react) await botSay([q.react(v)]);
+function answer(q, v) {
+  ans[q.id] = v; $('#dock').classList.remove('tall');
   step++; runStep();
 }
-async function finishOnboarding(aiPer) {
+async function finishOnboarding() {
   ans.lovedIds = (ans.loved || []).map(t => { const f = findFilm(t); return f && f.id; }).filter(Boolean);
   const first = !S.profile;
-  $('#dock').innerHTML = ''; $('#dock').classList.remove('tall');
-  S.profile = ans; S.ai = aiPer || null; save();
-  if (!aiPer) await botSay([`Teşekkürler ${ans.name}! Şimdi cevaplarını analiz ediyorum.`]);
+  chat().innerHTML = ''; $('#dock').innerHTML = ''; $('#dock').classList.remove('tall');
+  S.profile = ans; S.ai = null; save();
   await analyzing();
-  $('#onb').classList.remove('ai', 'welcome');
   show('app'); tab('prof', true);
   if (first) toast('Profilin hazır!');
-  if (S.settings.key && !aiPer) aiPersona().then(() => { if (curTab === 'prof') renderProfile(); }).catch(() => {});
 }
 async function analyzing() {
-  const steps = ['Türlerini tartıyorum', 'Sevdiğin filmleri inceliyorum', 'Kişilik cevaplarını yorumluyorum', `${CAT.length} filmi senin için puanlıyorum`, 'Film kişiliğini çıkarıyorum'];
+  const steps = ['Türlerini tartıyorum', 'Sevdiğin filmleri inceliyorum', `${CAT.length} filmi senin için puanlıyorum`, 'Film kişiliğini çıkarıyorum'];
   const ul = $('#anlist'); ul.innerHTML = steps.map(s => `<li>${s}</li>`).join('');
   $('#analyze').classList.remove('hide');
   const li = ul.querySelectorAll('li');
-  for (let i = 0; i < li.length; i++) { li[i].className = 'on'; await sleep(650); li[i].className = 'done'; }
-  await sleep(300); $('#analyze').classList.add('hide');
+  for (let i = 0; i < li.length; i++) { li[i].className = 'on'; await sleep(450); li[i].className = 'done'; }
+  await sleep(250); $('#analyze').classList.add('hide');
 }
 
 /* ================= main app ================= */
-function show(id) { if (id === 'app') { hush(); Mic.cancel(); } ['onb', 'app'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); }
+function show(id) { ['onb', 'app'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); }
 let curTab = 'home';
 function tab(t, force) {
   curTab = t;
@@ -914,11 +682,11 @@ function renderHome() {
   const p = S.profile, per = persona(), ai = S.ai;
   $('#p-home').innerHTML = `
     <div class="hello"><img class="av" src="icons/icon-192.png" alt=""><div class="who"><small>${greet()},</small><b>${esc(p.name)}</b></div>
-      <button class="badge" id="pb">${esc(ai ? ai.title : per.name)}</button></div>
+      <button class="badge" id="pb">${esc(per.name)}</button></div>
     <div class="lbl">Bu akşam nasıl bir şey?</div>
     <div class="moodrow"><button class="chip${!mood ? ' on' : ''}" data-m="">Fark etmez</button>${Object.keys(SESSION).map(k => `<button class="chip${mood === k ? ' on' : ''}" data-m="${k}">${SESSION[k].label}</button>`).join('')}</div>
     <button class="find" id="find">Bana bir film bul<small>${current ? 'Bir tane daha bulayım' : 'Zevkine göre tek, isabetli bir öneri'}</small></button>
-    <p class="srcnote">${S.settings.key ? 'Gemini yapay zekâsı + kendi zevk motorum' : `Zevk motorum ${CAT.length} film arasından seçiyor`}</p>
+    <p class="srcnote">${CAT.length} film arasından sana göre seçiliyor</p>
     <div id="recbox">${current ? recHTML(current) : emptyHome()}</div>`;
   $('#pb').onclick = () => tab('prof');
   document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mood = b.dataset.m || null; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -927,6 +695,7 @@ function renderHome() {
     bindRec();
     const f = current.f;
     if (!(pkey(f) in PC)) posterFor(f).then(u => { const el = $('#rposter'); if (u && el && current && current.f === f) { el.classList.add('has'); el.querySelector('.em') && el.querySelector('.em').remove(); el.insertAdjacentHTML('afterbegin', posterInner(f, u)); } });
+    if (!current.summary && !f.blurb) summaryFor(f).then(s => { const el = $('#rsum'); if (el && current && current.f === f) el.textContent = s || 'Bu film için kısa özet bulunamadı. Fragmana göz atabilirsin.'; });
   }
 }
 function emptyHome() {
@@ -942,13 +711,13 @@ async function findOne() {
   if (S.settings.key && navigator.onLine !== false) {
     let err = null;
     for (let i = 0; i < 2 && !r; i++) { try { r = await aiPick(mood); } catch (e) { err = e; console.warn('AI', e); if (e.status === 400 || e.status === 403 || e.code === 'offline') break; } }
-    if (!r) toast('Yapay zekâ: ' + aiErr(err) + ' Kendi motorumla seçtim.');
+    if (!r) console.warn('remote pick failed', aiErr(err));
   }
   if (!r) { r = localPick(mood); if (r) r.reason = reasonText(r); }
-  if (r) await Promise.race([posterFor(r.f).then(u => preload(u, 2000)), sleep(3000)]);
+  if (r) await Promise.race([Promise.all([posterFor(r.f).then(u => preload(u, 2000)), r.summary ? 0 : summaryFor(r.f)]), sleep(3000)]);
   await sleep(Math.max(0, 700 - (Date.now() - t0)));
   busy = false; btn.classList.remove('busy');
-  if (!r) { box.style.opacity = 1; box.innerHTML = `<div class="empty"><div class="e"></div>Katalogdaki bütün filmleri görmüşsün! Ayarlardan geçmişi temizleyebilir ya da yapay zekâyı bağlayabilirsin.</div>`; btn.firstChild.textContent = 'Bana bir film bul'; return; }
+  if (!r) { box.style.opacity = 1; box.innerHTML = `<div class="empty"><div class="e"></div>Katalogdaki bütün filmleri görmüşsün! Ayarlardan öneri geçmişini temizleyebilirsin.</div>`; btn.firstChild.textContent = 'Bana bir film bul'; return; }
   current = r;
   S.hist.push({ id:r.f.id, t:r.f.tr, o:r.f.o, y:r.f.y, g:r.f.g, dir:r.f.dir, s:'shown', src:r.src, at:Date.now(), why:r.reason, where:r.where || '' });
   if (S.hist.length > 600) S.hist = S.hist.slice(-600);
@@ -976,26 +745,48 @@ function feel(f) {
   if ((f.tags || []).includes('aile')) s += ' Ailecek izlemeye uygun.';
   return s.trim();
 }
+// Legal places to watch: JustWatch lists every Turkish platform (free ones included); Turkish films are often free on
+// TRT's tabii or on the producers' own YouTube channels; old films are often public domain on the Internet Archive.
+function watchLinks(f) {
+  const t = f.o || f.tr, enc = encodeURIComponent, L = [];
+  L.push(['Hangi platformda? (JustWatch)', 'https://www.justwatch.com/tr/arama?q=' + enc(t)]);
+  if (f.lang === 'tr') {
+    L.push(['tabii (TRT, ücretsiz)', 'https://www.google.com/search?q=' + enc(`site:tabii.com "${f.tr}"`)]);
+    L.push(['YouTube\'da tam film', 'https://www.youtube.com/results?search_query=' + enc(`${f.tr} ${f.y || ''} tek parça full film`)]);
+  }
+  if (f.y && f.y < 1965) L.push(['Internet Archive (telifsiz)', 'https://archive.org/search?query=' + enc(t) + '&and%5B%5D=mediatype%3A%22movies%22']);
+  L.push(['Fragman', 'https://www.youtube.com/results?search_query=' + enc(`${t} ${f.y || ''} ${f.lang === 'tr' ? 'fragman' : 'trailer'}`)]);
+  return L;
+}
+// Critics' scores recorded on Wikidata, and a direct way to IMDb's own rating and user reviews.
+function scoresHTML(f) {
+  const nm = { RT:'Rotten Tomatoes', MC:'Metacritic', IMDb:'IMDb' };
+  const parts = (f.sc || '').split('|').filter(Boolean).map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; });
+  const imdbUrl = f.imdb ? 'https://www.imdb.com/title/' + f.imdb + '/' : 'https://www.imdb.com/find/?q=' + encodeURIComponent((f.o || f.tr) + ' ' + (f.y || ''));
+  return parts.map(p => `<span class="sc"><b>${esc(p[1])}</b>${esc(nm[p[0]] || p[0])}</span>`).join('')
+    + `<a class="sc imdb" href="${imdbUrl}" data-ext><b>IMDb</b>puanı</a>`
+    + (f.imdb ? `<a class="sc imdb" href="${imdbUrl}reviews/" data-ext><b>Yorumlar</b>IMDb'de oku</a>` : '');
+}
 function recHTML(r) {
   const f = r.f;
-  const meta = [f.y, hm(f.min), f.lang ? LANG[f.lang] : f.langName, ...f.g.slice(0, 3).map(k => GENRES[k] ? GENRES[k][0] : k)].filter(Boolean);
+  const meta = [f.y, hm(f.min), langName(f), ...f.g.slice(0, 3).map(k => GENRES[k] ? GENRES[k][0] : k)].filter(Boolean);
   const q = encodeURIComponent(f.o || f.tr);
   return `<article class="rec">
     <div class="poster${PC[pkey(f)] ? ' has' : ''}" id="rposter">
       ${posterInner(f, PC[pkey(f)])}
-      ${r.src === 'ai' ? '<span class="badge ai">Yapay zekâ önerisi</span>' : ''}
       <span class="match">%${r.pct} uyum</span>
       <div class="ptx"><h3 class="pt serif">${esc(f.tr)}</h3>
       <div class="po">${f.o && f.o !== f.tr ? esc(f.o) + ' · ' : ''}${f.dir ? esc(f.dir) : ''}</div></div>
     </div>
     <div class="rb">
       <div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+      <div class="scores">${scoresHTML(f)}</div>
       <div class="sum"><b>Film ne anlatıyor?</b><span class="nos">Spoiler yok</span>
-        ${r.summary || f.blurb ? `<p>${esc(r.summary || f.blurb)}</p>` : ''}
+        <p id="rsum">${esc(r.summary || f.blurb || SC[f.id] || 'Özet yükleniyor…')}</p>
         <p class="feel">${esc(r.feel || feel(f))}</p></div>
       <div class="why"><b>Neden sana göre?</b><p>${esc(r.reason)}</p></div>
-      <div class="where"><p class="wtxt">Nerede izlenir? ${r.where ? esc(r.where) + ' — ' : ''}güncel platformları buradan görebilirsin:</p>
-        <a href="https://www.justwatch.com/tr/arama?q=${q}" data-ext>JustWatch</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((f.o || f.tr) + ' ' + (f.y || '') + ' fragman')}" data-ext>Fragman</a></div>
+      <div class="where"><p class="wtxt">Nerede izlenir?${r.where ? ' ' + esc(r.where) + '.' : ''} Ücretsiz ve yasal seçenekler:</p>
+        ${watchLinks(f).map(l => `<a href="${esc(l[1])}" data-ext>${esc(l[0])}</a>`).join('')}</div>
       <div id="fbz"><div class="acts">
         <button class="btn pri" data-a="want">İzleyeceğim</button>
         <button class="btn" data-a="seen">İzledim</button>
@@ -1050,7 +841,7 @@ function renderList() {
   const stIcon = { want:'', seen_like:'', seen:'', seen_dislike:'', nope:'', shown:'' };
   $('#p-list').innerHTML = `<h2 class="t">Listem</h2><p class="sub">Kaydettiklerin, izlediklerin ve sana önerdiğim her şey.</p>
     <div class="seg">${Object.keys(segs).map(k => `<button class="${k === listSeg ? 'on' : ''}" data-s="${k}">${segs[k]}</button>`).join('')}</div>
-    ${items.length ? items.map(h => {
+    ${items.length ? '<div class="ilist">' + items.map(h => {
       const pf = { o:h.o, tr:h.t, y:h.y, lang:(byId(h.id) || {}).lang }, pu = PC[pkey(pf)];
       return `<div class="item"><div class="th${pu ? ' has' : ''}" data-pk="${esc(h.id)}"${pu ? ` style="background-image:url('${esc(pu)}')"` : ''}><span class="serif">${esc((h.t || '').charAt(0))}</span></div>
         <div class="ix"><b>${esc(h.t)}</b><small>${h.y || ''}${h.dir ? ' · ' + esc(h.dir) : ''}${listSeg === 'all' ? ' · ' + stIcon[h.s] : ''}</small></div>
@@ -1058,7 +849,7 @@ function renderList() {
         ${h.s === 'shown' ? `<button class="ib" title="Listeye ekle" data-act="want" data-id="${esc(h.id)}"></button>` : ''}
         <button class="ib" title="JustWatch'ta ara" data-act="jw" data-id="${esc(h.id)}"></button>
         ${h.s !== 'shown' ? `<button class="ib" title="Kaldır" data-act="del" data-id="${esc(h.id)}">✕</button>` : ''}</div></div>`;
-    }).join('') : `<div class="empty"><div class="e">${listSeg === 'want' ? '' : listSeg === 'seen' ? '' : ''}</div>${listSeg === 'want' ? 'Henüz listene film eklemedin.<br>Keşfet sekmesinde "İzleyeceğim" de.' : listSeg === 'seen' ? 'İzlediğin filmler burada görünecek.' : 'Henüz öneri yok.'}</div>`}`;
+    }).join('') + '</div>' : `<div class="empty"><div class="e">${listSeg === 'want' ? '' : listSeg === 'seen' ? '' : ''}</div>${listSeg === 'want' ? 'Henüz listene film eklemedin.<br>Keşfet sekmesinde "İzleyeceğim" de.' : listSeg === 'seen' ? 'İzlediğin filmler burada görünecek.' : 'Henüz öneri yok.'}</div>`}`;
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { listSeg = b.dataset.s; renderList(); });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const id = b.dataset.id, h = S.hist.slice().reverse().find(x => x.id === id); if (!h) return;
@@ -1095,13 +886,12 @@ function renderProfile(animate) {
   const nSeen = S.hist.filter(h => /^seen/.test(h.s)).length, nWant = S.hist.filter(h => h.s === 'want').length, nRec = S.hist.length;
   const edit = Q.filter(q => q.id !== 'name');
   $('#p-prof').innerHTML = `<h2 class="t">Film kişiliğin</h2><p class="sub">Cevaplarına ve geri bildirimlerine göre çıkardığım profil. İstediğin zaman düzenleyebilirsin.</p>
-    <div class="pcard"><div class="k">${esc(p.name)} için analiz${ai ? ' · yapay zekâ' : ''}</div><h3 class="serif">${esc(ai ? ai.title : per.name)}</h3>
-      <p>${esc(ai ? ai.summary : per.desc)}</p>
+    <div class="pcard"><div class="k">${esc(p.name)} için analiz</div><h3 class="serif">${esc(per.name)}</h3>
+      <p>${esc(per.desc)}</p>
       <div class="traits">${per.vals.map(x => `<div class="tr"><span>${x.T.n}</span><div class="bar"><i data-w="${x.v}"></i></div><em>${x.v}</em></div>`).join('')}</div>
     </div>
     <div class="stat"><div><b>${nRec}</b><small>öneri</small></div><div><b>${nWant}</b><small>listede</small></div><div><b>${nSeen}</b><small>izlendi</small></div></div>
     <button class="btn pri w" style="margin-top:12px" id="gofind">Bana bir film bul</button>
-    ${S.settings.key ? `<button class="btn w" style="margin-top:8px" id="aian">Yapay zekâyla yeniden analiz et</button>` : ''}
     <div class="sec"><h4>Senden öğrendiklerim</h4><p class="q">Beğendiğin ve geçtiğin filmlerden çıkardıklarım.</p>
       ${pos.length || neg.length ? `<div class="learned">${pos.map(x => `<span class="p">+ ${esc(x)}</span>`).join('')}${neg.map(x => `<span class="n">− ${esc(x)}</span>`).join('')}</div>` : '<p class="q" style="margin:0">Henüz bir şey öğrenmedim. Önerilere tepki verdikçe burası dolacak.</p>'}
     </div>
@@ -1112,7 +902,6 @@ function renderProfile(animate) {
   $('#nf').onsubmit = e => { e.preventDefault(); const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); toast('Kaydedildi'); } };
   $('#redo').onclick = () => startOnboarding(S.profile);
   $('#gofind').onclick = () => { tab('home'); findOne(); };
-  if ($('#aian')) $('#aian').onclick = async () => { const b = $('#aian'); b.disabled = true; b.textContent = 'Analiz ediliyor…'; try { await aiPersona(); toast('Yeni analiz hazır '); } catch (e) { toast('Yapay zekâya ulaşılamadı: ' + e.message.slice(0, 60)); } renderProfile(true); };
   bindEdit();
 }
 function editSection(q) {
@@ -1152,17 +941,17 @@ function refreshPersona() {
 /* ---------- settings ---------- */
 function renderSettings() {
   const k = S.settings.key;
-  $('#p-set').innerHTML = `<h2 class="t">Ayarlar</h2><p class="sub">Uygulama tamamen cihazında çalışır. Yapay zekâyı bağlamadığın sürece verilerin hiçbir yere gönderilmez.</p>
-    <div class="sec set"><h4>Yapay zekâ bağlantısı <small style="color:var(--tx3);font-weight:500">(isteğe bağlı, ücretsiz)</small></h4>
-      <p>Film Bul, kendi zevk motoruyla internetsiz çalışır. İstersen Google'ın <b>Gemini</b> yapay zekâsını bağlayarak katalogla sınırlı kalmadan, dünyadaki tüm filmler arasından öneri ve daha derin bir kişilik analizi alabilirsin.</p>
-      <p style="font-size:13.5px">1. <a href="https://aistudio.google.com/apikey" data-ext>aistudio.google.com/apikey</a> adresine Google hesabınla gir.<br>2. "Create API key" ile ücretsiz anahtarını oluştur.<br>3. Anahtarı aşağıya yapıştır. Anahtar yalnızca bu cihazda saklanır.<br><small style="color:var(--tx3)">Bağladığında, öneri yapılabilmesi için film zevki özetin ve listen Google'ın yapay zekâsına gönderilir.</small></p>
+  $('#p-set').innerHTML = `<h2 class="t">Ayarlar</h2><p class="sub">Profilin ve listen yalnızca bu cihazda saklanır.</p>
+    <div class="sec set"><h4>Gelişmiş öneriler <small style="color:var(--tx3);font-weight:500">(isteğe bağlı, ücretsiz)</small></h4>
+      <p>Film Bul kendi öneri motoruyla çalışır. Ücretsiz bir Google Gemini anahtarı eklersen öneriler katalogla sınırlı kalmaz, dünyadaki bütün filmlerden seçilir.</p>
+      <p style="font-size:13.5px">1. <a href="https://aistudio.google.com/apikey" data-ext>aistudio.google.com/apikey</a> adresine Google hesabınla gir.<br>2. "Create API key" ile ücretsiz anahtarını oluştur.<br>3. Anahtarı aşağıya yapıştır. Anahtar yalnızca bu cihazda saklanır.<br><small style="color:var(--tx3)">Anahtar eklenince, öneri için film zevkin ve listen Google'a gönderilir.</small></p>
       <div class="row"><input class="inp" id="key" type="password" placeholder="API anahtarı (AIza…)" value="${esc(k)}" autocomplete="off" spellcheck="false"><button class="btn" id="eye" title="Göster"></button></div>
       <div class="dockfoot"><button class="btn pri" id="ks">Kaydet ve test et</button>${k ? '<button class="btn" id="kd">Bağlantıyı kaldır</button>' : ''}</div>
-      <p id="kst" style="margin:10px 0 0;font-size:14px">${k ? `<span class="ok">● Bağlı</span>${S.settings.model ? ' · model: ' + esc(S.settings.model) : ''}` : '<span style="color:var(--tx3)">● Bağlı değil, kendi motorum kullanılıyor</span>'}</p>
+      <p id="kst" style="margin:10px 0 0;font-size:14px">${k ? `<span class="ok">● Bağlı</span>${S.settings.model ? ' · model: ' + esc(S.settings.model) : ''}` : '<span style="color:var(--tx3)">● Anahtar yok, kendi öneri motoru kullanılıyor</span>'}</p>
     </div>
     <div class="sec set"><h4>Verilerin</h4><p>Profilin, listen ve öğrendiklerim bu cihazda saklanıyor.</p>
       <div class="col"><button class="btn w" id="clh">Öneri geçmişini temizle (listen kalır)</button><button class="btn w" id="cll">Öğrendiklerimi sıfırla</button><button class="btn w" id="rst" style="color:var(--bad)">Her şeyi sil ve baştan başla</button></div></div>
-    <div class="sec set"><h4>Hakkında</h4><p>Film Bul 1.2 · Katalogda ${CAT.length} film. "Nerede izlenir?" bilgisi için JustWatch'a yönlendirilirsin; platformlar sık değiştiği için en güncel bilgi oradadır.</p>
+    <div class="sec set"><h4>Hakkında</h4><p>Film Bul 1.3 · Katalogda ${CAT.length} film. "Nerede izlenir?" bilgisi için JustWatch'a yönlendirilirsin; platformlar sık değiştiği için en güncel bilgi oradadır.</p>
       <p class="credits"><b>Tür kartlarındaki fotoğraflar</b> Wikimedia Commons'tan, serbest lisanslarla kullanılmıştır:<br>${(window.GENRE_CREDITS || []).map(c => `${esc(c[1])}: ${esc(c[2])}, <a href="${esc(c[4])}" data-ext>${esc(c[3])}</a>`).join(' · ')}</p>
       <p class="credits">Yazı tipi: Inter, The Inter Project Authors, SIL Open Font License 1.1.</p>
       <p class="credits">Film afişleri, filmlerin Vikipedi sayfalarından (Wikimedia sunucularından) gösterilir; hakları film yapımcılarına aittir.</p></div>`;
@@ -1173,7 +962,7 @@ function renderSettings() {
     if (!v) { st.innerHTML = '<span class="err">Önce anahtarı yapıştır.</span>'; return; }
     $('#key').value = v;
     st.innerHTML = 'Test ediliyor…';
-    try { const m = await connectKey(v); st.innerHTML = `<span class="ok">● Bağlandı!</span> · model: ${esc(m)}`; toast('Yapay zekâ bağlandı'); if (S.profile) aiPersona().catch(() => {}); setTimeout(renderSettings, 1500); }
+    try { const m = await connectKey(v); st.innerHTML = `<span class="ok">● Bağlandı!</span> · model: ${esc(m)}`; toast('Bağlandı'); setTimeout(renderSettings, 1500); }
     catch (e) { st.innerHTML = `<span class="err">Bağlanamadı: ${esc(aiErr(e))}</span>`; }
   };
   if ($('#kd')) $('#kd').onclick = () => { S.settings.key = ''; S.settings.model = ''; S.ai = null; save(); renderSettings(); toast('Bağlantı kaldırıldı'); };
@@ -1184,8 +973,6 @@ function renderSettings() {
 
 /* ================= boot ================= */
 function boot() {
-  [800, 2500, 5000].forEach(t => setTimeout(updVoiceBtn, t));
-  $('#vbtn').onclick = () => { S.settings.voice = S.settings.voice === false; save(); if (S.settings.voice === false) hush(); updVoiceBtn(); };
   const sp = $('#splash');
   setTimeout(() => { sp.style.opacity = 0; setTimeout(() => sp.remove(), 500); }, 700);
   if (!S.profile) startOnboarding(); else { show('app'); tab('home'); }
@@ -1194,7 +981,7 @@ boot();
 if ('serviceWorker' in navigator && /^https:$/.test(location.protocol) && !/filmbul\.app$/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.__filmbul = { S, CAT, localPick, persona, posterFor, Mic, back() {
+window.__filmbul = { S, CAT, localPick, persona, posterFor, back() {
   if (!$('#onb').classList.contains('hide')) return false;
   if (curTab !== 'home') { tab('home'); return true; }
   return false;
