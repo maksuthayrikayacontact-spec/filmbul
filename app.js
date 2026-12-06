@@ -43,7 +43,7 @@ let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = blank(); }
 S.learned = Object.assign({g:{},t:{},d:{},r:{},e:{}}, S.learned || {});
 S.settings = Object.assign({ key:'', model:'', voice:true }, S.settings || {});
-S.settings.key = String(S.settings.key || '').replace(/[^A-Za-z0-9_\-]/g, '');
+S.settings.key = String(S.settings.key || '').replace(/[^\x21-\x7E]|["'`<>]/g, '');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ================= catalog ================= */
@@ -331,7 +331,8 @@ function persona() {
 const API = 'https://generativelanguage.googleapis.com/v1beta/';
 // Pasted keys often carry invisible characters (zero-width space, line breaks, quotes). Any of them makes fetch() throw before
 // the request leaves the device, which used to be reported as "no internet". Keys only ever contain these characters.
-const cleanKey = s => String(s || '').replace(/[^A-Za-z0-9_\-]/g, '');
+// Keep every visible ASCII character (newer key formats may contain dots etc.); drop spaces, line breaks, invisible and non-ASCII characters and quotes.
+const cleanKey = s => String(s || '').replace(/[^\x21-\x7E]|["'`<>]/g, '');
 async function gfetch(path, body, ms) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 30000);
   try {
